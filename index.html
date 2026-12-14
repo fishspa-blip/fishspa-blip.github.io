@@ -21,18 +21,6 @@
         extend: {
           fontFamily: {
             sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
-          },
-          colors: {
-            ocean: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              800: '#075985',
-            }
           }
         }
       }
@@ -46,22 +34,22 @@
       overflow-x: hidden;
     }
 
-    /* Ocean background wave pattern & subtle animation */
+    /* Ocean background radial gradient */
     .ocean-canvas {
-      background: radial-gradient(circle at 50% 45%, #bae6fd 0%, #7dd3fc 45%, #38bdf8 100%);
+      background: radial-gradient(circle at 48% 45%, #e0f2fe 0%, #bae6fd 35%, #7dd3fc 70%, #38bdf8 100%);
       position: relative;
     }
 
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+      50% { transform: translateY(-6px); }
     }
 
     @keyframes boatSail {
       0% { transform: translate(0px, 0px) rotate(0deg); }
-      25% { transform: translate(18px, -8px) rotate(2deg); }
-      50% { transform: translate(35px, 2px) rotate(-1deg); }
-      75% { transform: translate(15px, 10px) rotate(1deg); }
+      25% { transform: translate(16px, -7px) rotate(2deg); }
+      50% { transform: translate(30px, 2px) rotate(-1deg); }
+      75% { transform: translate(12px, 8px) rotate(1deg); }
       100% { transform: translate(0px, 0px) rotate(0deg); }
     }
 
@@ -72,7 +60,12 @@
 
     @keyframes beaconBeam {
       0%, 100% { opacity: 0.25; transform: rotate(-12deg); }
-      50% { opacity: 0.7; transform: rotate(12deg); }
+      50% { opacity: 0.72; transform: rotate(12deg); }
+    }
+
+    @keyframes highlightPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.45); }
     }
 
     .island-group {
@@ -92,8 +85,8 @@
     }
 
     .island-dimmed {
-      opacity: 0.32;
-      filter: grayscale(60%);
+      opacity: 0.3;
+      filter: grayscale(65%);
     }
 
     .boat-anim {
@@ -105,8 +98,14 @@
     }
 
     .beacon-anim {
-      transform-origin: 830px 155px;
+      transform-origin: 865px 112px;
       animation: beaconBeam 4s ease-in-out infinite;
+    }
+
+    .resource-highlight-card {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+      animation: highlightPulse 1.6s ease-in-out 2;
     }
 
     /* Custom Scrollbar */
@@ -126,15 +125,15 @@
       background: #64748b;
     }
 
-    /* Markdown formatting inside AI chat */
+    /* Markdown styling inside AI chat */
     .ai-markdown h1, .ai-markdown h2, .ai-markdown h3 {
-      font-weight: 700;
+      font-weight: 800;
       margin-top: 0.65rem;
       margin-bottom: 0.35rem;
       color: #0f172a;
     }
-    .ai-markdown h3 { font-size: 0.98rem; }
-    .ai-markdown p { margin-bottom: 0.5rem; line-height: 1.6; }
+    .ai-markdown h3 { font-size: 0.92rem; }
+    .ai-markdown p { margin-bottom: 0.45rem; line-height: 1.6; }
     .ai-markdown ul, .ai-markdown ol {
       padding-left: 1.25rem;
       margin-bottom: 0.5rem;
@@ -149,16 +148,6 @@
       border-radius: 0.25rem;
       font-size: 0.85em;
       color: #be123c;
-    }
-    .ai-markdown blockquote {
-      border-left: 3px solid #0ea5e9;
-      padding-left: 0.75rem;
-      color: #475569;
-      background: #f8fafc;
-      padding-top: 0.25rem;
-      padding-bottom: 0.25rem;
-      border-radius: 0 0.375rem 0.375rem 0;
-      margin: 0.5rem 0;
     }
   </style>
 </head>
@@ -177,22 +166,16 @@
             <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900">
               高中生小論文：圖書館資源探索島
             </h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
               × Big6 AI 導航
             </span>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">點擊知識群島發掘國圖與公共圖書館寶藏，搭配 Big6 AI 導師一步步完成小論文</p>
+          <p class="text-xs text-slate-500 hidden sm:block">點擊知識群島發掘國家圖書館與公共圖書館寶藏，搭配 Big6 AI 導師一步步完成小論文</p>
         </div>
       </div>
 
       <!-- Filter Pills & View Controls -->
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <!-- Cloud Sync Status Pill -->
-        <div id="cloud-sync-status" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold" title="學習歷程與對話紀錄即時同步中">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="cloud-sync-text">連線雲端中...</span>
-        </div>
-
         <!-- Resource Filter Group -->
         <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full" id="filter-container">
           <button onclick="setFilter('all')" data-filter="all" class="filter-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition">
@@ -218,17 +201,18 @@
           <span id="view-toggle-text">資源總覽清單</span>
         </button>
 
-        <!-- Backend Dashboard Button -->
-        <button id="backend-dashboard-btn" onclick="openBackendModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-chart-line"></i>
-          <span>📊 後台紀錄 / 教師檢視</span>
-          <span id="total-logs-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/25 text-white font-black">0</span>
-        </button>
-
         <!-- Toggle AI Sidebar Button -->
         <button id="ai-toggle-btn" onclick="toggleAISidebar()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600 transition flex items-center gap-1.5 shadow-md">
           <i class="fa-solid fa-robot"></i>
           <span>Big6 AI 導師</span>
+        </button>
+
+        <!-- Backend Monitor Dashboard Button -->
+        <button id="backend-monitor-btn" onclick="openBackendModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-900 text-white hover:bg-indigo-800 border border-indigo-700 transition flex items-center gap-1.5 shadow-md relative">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="sync-dot"></span>
+          <i class="fa-solid fa-chart-line"></i>
+          <span>後台監控</span>
+          <span id="backend-log-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-700 text-indigo-100 font-black">0</span>
         </button>
       </div>
     </div>
@@ -251,7 +235,7 @@
               <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-600"></span>
             </span>
             <p class="text-xs sm:text-sm font-medium text-slate-700">
-              <strong class="text-sky-800">探索提示：</strong>點擊下方任一座島嶼查看檢索攻略，或開啟右側 <span class="text-amber-600 font-bold">Big6 AI 導師</span> 規劃研究！
+              <strong class="text-sky-800">探索提示：</strong>點擊地圖上的任一座島嶼查看檢索攻略，或開啟右側 <span class="text-amber-600 font-bold">Big6 AI 導師</span> 規劃研究！
             </p>
           </div>
 
@@ -264,16 +248,10 @@
           </div>
         </div>
 
-        <!-- ISOMETRIC ILLUSTRATED ARCHIPELAGO SVG -->
+        <!-- ISOMETRIC ILLUSTRATED ARCHIPELAGO SVG ("政策島" Style) -->
         <div class="flex-1 flex items-center justify-center p-2 sm:p-4 relative">
           <svg id="archipelago-svg" viewBox="0 0 1100 680" class="w-full h-full max-w-[1150px] max-h-[720px] drop-shadow-sm" preserveAspectRatio="xMidYMid meet">
             <defs>
-              <!-- Gradients for Isometric 3D Depth -->
-              <linearGradient id="oceanGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.6"/>
-                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.15"/>
-              </linearGradient>
-
               <!-- Island 1: Indigo / Violet (NCL Digital) -->
               <linearGradient id="isl1Top" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#a5b4fc"/>
@@ -320,7 +298,7 @@
 
               <!-- Lighthouse Light Beam -->
               <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.88"/>
                 <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
               </linearGradient>
 
@@ -332,33 +310,29 @@
             </defs>
 
             <!-- Decorative Compass Rose (Bottom Left of Ocean) -->
-            <g transform="translate(95, 585)" opacity="0.55">
+            <g transform="translate(95, 585)" opacity="0.65">
               <circle cx="0" cy="0" r="42" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 4"/>
               <circle cx="0" cy="0" r="30" fill="none" stroke="#ffffff" stroke-width="1"/>
-              <polygon points="0,-38 7,-7 38,0 7,7 0,38 -7,7 -38,0 -7,-7" fill="#ffffff" opacity="0.7"/>
+              <polygon points="0,-38 7,-7 38,0 7,7 0,38 -7,7 -38,0 -7,-7" fill="#ffffff" opacity="0.8"/>
               <polygon points="0,-38 7,-7 0,0" fill="#0284c7"/>
               <text x="0" y="-46" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="900">N</text>
-              <text x="0" y="54" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="700">BIG6</text>
+              <text x="0" y="54" text-anchor="middle" fill="#0369a1" font-size="10" font-weight="800">BIG6</text>
             </g>
 
             <!-- Ocean Ripples & Decorative Waves -->
             <g class="wave-anim" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round">
-              <path d="M 140 160 Q 160 150 180 160 T 220 160" opacity="0.6"/>
-              <path d="M 520 110 Q 545 100 570 110 T 620 110" opacity="0.5"/>
-              <path d="M 930 340 Q 955 330 980 340 T 1030 340" opacity="0.6"/>
-              <path d="M 480 590 Q 510 580 540 590 T 600 590" opacity="0.6"/>
-              <path d="M 170 430 Q 190 422 210 430" opacity="0.5"/>
+              <path d="M 140 160 Q 160 150 180 160 T 220 160" opacity="0.65"/>
+              <path d="M 520 110 Q 545 100 570 110 T 620 110" opacity="0.55"/>
+              <path d="M 930 340 Q 955 330 980 340 T 1030 340" opacity="0.65"/>
+              <path d="M 480 590 Q 510 580 540 590 T 600 590" opacity="0.65"/>
+              <path d="M 170 430 Q 190 422 210 430" opacity="0.55"/>
             </g>
 
-            <!-- Maritime Dotted Shipping Routes & Wooden Bridges Connecting Islands -->
-            <g stroke="#ffffff" stroke-width="3" stroke-dasharray="8 8" fill="none" opacity="0.8">
-              <!-- Route 1 to 2 -->
+            <!-- Maritime Dotted Shipping Routes Connecting Islands -->
+            <g stroke="#ffffff" stroke-width="3" stroke-dasharray="8 8" fill="none" opacity="0.85">
               <path d="M 380 230 Q 490 250 580 340" />
-              <!-- Route 1 to 3 -->
               <path d="M 270 320 Q 250 400 310 465" />
-              <!-- Route 2 to 4 -->
               <path d="M 730 320 Q 770 265 810 235" />
-              <!-- Route 3 to 2 -->
               <path d="M 450 500 Q 530 480 600 430" />
             </g>
 
@@ -394,36 +368,25 @@
             <!-- ISLAND 1: 【數位典藏群島 — 國家圖書館數位資源】 (Top-Left)                -->
             <!-- ===================================================================== -->
             <g id="island-ncl-digital" class="island-group" onclick="selectIsland('ncl-digital')" data-island="ncl-digital">
-              <!-- Water Halo -->
-              <ellipse cx="275" cy="235" rx="175" ry="105" fill="#ffffff" opacity="0.28"/>
-              <!-- Sandy Beach Base -->
+              <ellipse cx="275" cy="235" rx="175" ry="105" fill="#ffffff" opacity="0.32"/>
               <path d="M 120 225 Q 150 155 275 150 Q 400 155 425 225 Q 405 295 275 305 Q 145 295 120 225 Z" fill="url(#sandGrad)"/>
-              <!-- Isometric 3D Cliff Wall -->
               <path d="M 130 220 L 130 245 Q 165 305 275 312 Q 385 305 415 245 L 415 220 Z" fill="url(#isl1Cliff)"/>
-              <!-- Island Top Surface -->
               <path d="M 130 220 Q 155 158 275 154 Q 395 158 415 220 Q 385 280 275 286 Q 165 280 130 220 Z" fill="url(#isl1Top)"/>
 
-              <!-- Isometric Buildings: NCL Digital Archive Tower & Data Servers -->
-              <!-- Left Sub-island / Satellite Rock -->
+              <!-- Satellite Rock -->
               <ellipse cx="145" cy="160" rx="34" ry="20" fill="url(#isl1Cliff)"/>
               <ellipse cx="145" cy="154" rx="34" ry="20" fill="#a5b4fc"/>
               <rect x="135" y="132" width="20" height="22" rx="3" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
               <circle cx="145" cy="140" r="3" fill="#6366f1"/>
 
-              <!-- Main NCL Classic-Modern Archive Building (Isometric Block) -->
+              <!-- Main NCL Classic-Modern Archive Building -->
               <g transform="translate(215, 130)">
-                <!-- Building Shadow -->
                 <ellipse cx="58" cy="95" rx="58" ry="22" fill="#312e81" opacity="0.25"/>
-                <!-- Left Wall -->
                 <polygon points="10,45 58,68 58,105 10,82" fill="#e0e7ff"/>
-                <!-- Right Wall -->
                 <polygon points="58,68 106,45 106,82 58,105" fill="#c7d2fe"/>
-                <!-- Roof -->
                 <polygon points="58,22 112,45 58,68 4,45" fill="#4338ca"/>
                 <polygon points="58,27 102,45 58,63 14,45" fill="#6366f1"/>
-                <!-- Traditional Chinese Roof Ridge Accent -->
                 <path d="M 38 42 Q 58 34 78 42" stroke="#fde047" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-                <!-- Glowing Digital Windows -->
                 <rect x="22" y="60" width="8" height="12" rx="1" fill="#38bdf8" transform="skewY(22)"/>
                 <rect x="38" y="60" width="8" height="12" rx="1" fill="#38bdf8" transform="skewY(22)"/>
                 <rect x="70" y="96" width="8" height="12" rx="1" fill="#818cf8" transform="skewY(-22)"/>
@@ -438,7 +401,6 @@
                 <line x1="6" y1="18" x2="18" y2="18" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round"/>
               </g>
 
-              <!-- Stylized Trees -->
               <circle cx="175" cy="225" r="12" fill="#312e81" opacity="0.3"/>
               <circle cx="175" cy="218" r="12" fill="#34d399"/>
               <circle cx="372" cy="222" r="11" fill="#10b981"/>
@@ -456,13 +418,9 @@
             <!-- ISLAND 2: 【雲端知識港 — 公共圖書館數位資源】 (Center-Right)            -->
             <!-- ===================================================================== -->
             <g id="island-public-digital" class="island-group" onclick="selectIsland('public-digital')" data-island="public-digital">
-              <!-- Water Halo -->
-              <ellipse cx="695" cy="390" rx="180" ry="105" fill="#ffffff" opacity="0.28"/>
-              <!-- Sandy Base -->
+              <ellipse cx="695" cy="390" rx="180" ry="105" fill="#ffffff" opacity="0.32"/>
               <path d="M 535 380 Q 565 310 695 305 Q 825 310 855 380 Q 825 450 695 460 Q 565 450 535 380 Z" fill="url(#sandGrad)"/>
-              <!-- Isometric Cliff -->
               <path d="M 545 375 L 545 402 Q 580 462 695 468 Q 810 462 845 402 L 845 375 Z" fill="url(#isl2Cliff)"/>
-              <!-- Top Surface -->
               <path d="M 545 375 Q 570 315 695 310 Q 820 315 845 375 Q 810 435 695 442 Q 580 435 545 375 Z" fill="url(#isl2Top)"/>
 
               <!-- Pier / Harbor Dock -->
@@ -473,27 +431,24 @@
                 <line x1="36" y1="0" x2="36" y2="18" stroke="#fef3c7" stroke-width="2"/>
               </g>
 
-              <!-- Modern Cloud Library Hub & Tablet Monument -->
+              <!-- Modern Cloud Library Hub -->
               <g transform="translate(635, 275)">
                 <ellipse cx="60" cy="100" rx="62" ry="22" fill="#0c4a6e" opacity="0.25"/>
-                <!-- Sleek Curved Modern Building (Inspired by NLPI Taichung) -->
                 <path d="M 15 85 C 15 45, 45 25, 85 35 C 108 42, 115 65, 105 88 L 60 102 Z" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5"/>
                 <path d="M 28 80 C 28 52, 50 38, 82 45 C 96 49, 100 65, 92 82 L 60 93 Z" fill="#38bdf8"/>
-                <!-- Cloud Symbol Floating Above -->
                 <g transform="translate(36, -6)">
                   <path d="M 14 24 H 42 A 10 10 0 0 0 42 4 A 14 14 0 0 0 16 2 A 11 11 0 0 0 14 24 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
                   <text x="28" y="17" text-anchor="middle" fill="#0284c7" font-size="10" font-weight="900">CLOUD</text>
                 </g>
               </g>
 
-              <!-- E-Book Kiosk & News Stand -->
+              <!-- E-Book Kiosk -->
               <g transform="translate(765, 345)">
                 <rect x="0" y="0" width="26" height="34" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
                 <rect x="4" y="4" width="18" height="20" rx="2" fill="#bae6fd"/>
                 <circle cx="13" cy="29" r="2" fill="#0284c7"/>
               </g>
 
-              <!-- Palm / Coastal Trees -->
               <circle cx="595" cy="365" r="13" fill="#10b981"/>
               <circle cx="610" cy="372" r="10" fill="#34d399"/>
               <circle cx="802" cy="382" r="12" fill="#10b981"/>
@@ -511,28 +466,20 @@
             <!-- ISLAND 3: 【實體館藏大陸 — 國圖與公共圖書館現場服務】 (Bottom-Left)        -->
             <!-- ===================================================================== -->
             <g id="island-physical-lib" class="island-group" onclick="selectIsland('physical-lib')" data-island="physical-lib">
-              <!-- Water Halo -->
-              <ellipse cx="335" cy="515" rx="185" ry="102" fill="#ffffff" opacity="0.28"/>
-              <!-- Sandy Base -->
+              <ellipse cx="335" cy="515" rx="185" ry="102" fill="#ffffff" opacity="0.32"/>
               <path d="M 170 505 Q 205 435 335 430 Q 465 435 495 505 Q 465 575 335 585 Q 205 575 170 505 Z" fill="url(#sandGrad)"/>
-              <!-- Isometric Cliff -->
               <path d="M 180 500 L 180 526 Q 215 584 335 592 Q 455 584 485 526 L 485 500 Z" fill="url(#isl3Cliff)"/>
-              <!-- Top Surface -->
               <path d="M 180 500 Q 210 440 335 435 Q 460 440 485 500 Q 455 560 335 568 Q 215 560 180 500 Z" fill="url(#isl3Top)"/>
 
               <!-- Giant Open Book Monument & Physical Reading Hall -->
               <g transform="translate(265, 415)">
                 <ellipse cx="70" cy="95" rx="68" ry="22" fill="#064e3b" opacity="0.25"/>
-                <!-- Grand Library Hall -->
                 <polygon points="20,55 70,76 70,104 20,83" fill="#ecfdf5"/>
                 <polygon points="70,76 120,55 120,83 70,104" fill="#d1fae5"/>
-                <!-- Classical Pillars -->
                 <line x1="32" y1="62" x2="32" y2="86" stroke="#059669" stroke-width="3"/>
                 <line x1="46" y1="68" x2="46" y2="92" stroke="#059669" stroke-width="3"/>
                 <line x1="60" y1="74" x2="60" y2="98" stroke="#059669" stroke-width="3"/>
-                <!-- Roof Pediment -->
                 <polygon points="70,32 126,55 70,76 14,55" fill="#047857"/>
-                <!-- Open Book Sculpture on Roof -->
                 <path d="M 48 46 Q 59 40 70 48 Q 81 40 92 46 L 92 58 Q 81 52 70 60 Q 59 52 48 58 Z" fill="#ffffff" stroke="#065f46" stroke-width="1.5"/>
               </g>
 
@@ -543,7 +490,6 @@
                 <rect x="6" y="0" width="24" height="8" rx="2" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.5"/>
               </g>
 
-              <!-- Lush Forest Trees -->
               <circle cx="415" cy="485" r="15" fill="#065f46"/>
               <circle cx="432" cy="495" r="12" fill="#059669"/>
               <circle cx="402" cy="500" r="11" fill="#34d399"/>
@@ -562,13 +508,9 @@
             <!-- ISLAND 4: 【引用與學術倫理燈塔 — 小論文寫作規範】 (Top-Right)             -->
             <!-- ===================================================================== -->
             <g id="island-ethics-lighthouse" class="island-group" onclick="selectIsland('ethics-lighthouse')" data-island="ethics-lighthouse">
-              <!-- Water Halo -->
-              <ellipse cx="865" cy="215" rx="150" ry="88" fill="#ffffff" opacity="0.3"/>
-              <!-- Sandy Base -->
+              <ellipse cx="865" cy="215" rx="150" ry="88" fill="#ffffff" opacity="0.32"/>
               <path d="M 735 208 Q 765 152 865 148 Q 965 152 990 208 Q 965 262 865 270 Q 765 262 735 208 Z" fill="url(#sandGrad)"/>
-              <!-- Isometric Cliff -->
               <path d="M 745 204 L 745 226 Q 775 272 865 278 Q 955 272 980 226 L 980 204 Z" fill="url(#isl4Cliff)"/>
-              <!-- Top Surface -->
               <path d="M 745 204 Q 770 156 865 152 Q 960 156 980 204 Q 955 250 865 256 Q 775 250 745 204 Z" fill="url(#isl4Top)"/>
 
               <!-- Rotating Lighthouse Light Beam -->
@@ -577,24 +519,20 @@
               <!-- Lighthouse Tower -->
               <g transform="translate(840, 82)">
                 <ellipse cx="25" cy="122" rx="30" ry="12" fill="#78350f" opacity="0.3"/>
-                <!-- Tower Body (Red & White Stripes) -->
                 <polygon points="14,35 36,35 42,120 8,120" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
                 <polygon points="12,56 38,56 40,76 10,76" fill="#ef4444"/>
                 <polygon points="10,92 40,92 42,110 8,110" fill="#ef4444"/>
-                <!-- Lantern Room -->
                 <rect x="12" y="18" width="26" height="17" rx="2" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
-                <!-- Lighthouse Cap -->
                 <polygon points="25,4 42,18 8,18" fill="#dc2626"/>
                 <circle cx="25" cy="3" r="3" fill="#fde047"/>
               </g>
 
-              <!-- Academic Ethics Shield & APA Scroll -->
+              <!-- Academic Ethics Shield -->
               <g transform="translate(780, 178)">
                 <path d="M 14 0 L 28 5 V 16 C 28 24 14 30 14 30 C 14 30 0 24 0 16 V 5 L 14 0 Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
                 <path d="M 9 15 L 13 19 L 20 11" stroke="#fde047" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
 
-              <!-- Trees -->
               <circle cx="932" cy="198" r="11" fill="#10b981"/>
               <circle cx="944" cy="206" r="9" fill="#059669"/>
 
@@ -609,7 +547,7 @@
           </svg>
         </div>
 
-        <!-- Bottom Floating Quick-Access Island Cards (Mobile & Desktop Friendly) -->
+        <!-- Bottom Floating Quick-Access Island Cards -->
         <div class="z-10 px-3 sm:px-6 pb-4">
           <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
             <button onclick="selectIsland('ncl-digital')" class="island-quick-card bg-white/95 hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 rounded-2xl p-2.5 sm:p-3 text-left shadow-md transition flex items-center gap-2.5 group">
@@ -655,7 +593,7 @@
         </div>
       </div>
 
-      <!-- LIST VIEW CONTAINER (Hidden by default, toggled via Header Button) -->
+      <!-- LIST VIEW CONTAINER (Hidden by default) -->
       <div id="list-view" class="hidden flex-1 bg-slate-50 p-4 sm:p-6 overflow-y-auto">
         <div class="max-w-5xl mx-auto">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -673,7 +611,7 @@
         </div>
       </div>
 
-      <!-- ISLAND DETAIL DRAWER / OVERLAY PANEL (Slides up / opens when an island is clicked) -->
+      <!-- ISLAND DETAIL DRAWER / OVERLAY PANEL -->
       <div id="island-drawer" class="hidden absolute inset-0 z-20 bg-slate-900/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5 transition-opacity">
         <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-[floatSlow_0.25s_ease-out]">
           <!-- Drawer Header -->
@@ -727,7 +665,7 @@
               Big6 小論文 AI 導航助手
               <span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Gemini</span>
             </h2>
-            <p class="text-[11px] text-slate-300">依循資訊素養六步驟，陪你從找題目到完成引註</p>
+            <p class="text-[11px] text-slate-300">依循資訊素養六步驟，結合圖書館島嶼給予探索建議</p>
           </div>
         </div>
         <button onclick="toggleAISidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5">
@@ -770,13 +708,11 @@
 
         <!-- Current Step Guidance Card -->
         <div id="big6-current-guide" class="mt-2 bg-white rounded-xl p-2.5 border border-indigo-100 shadow-2xs">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 id="step-guide-title" class="text-xs font-black text-indigo-900">1. 定義問題（Task Definition）</h3>
-              <p id="step-guide-desc" class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                把寬泛的興趣縮小成「具體、可研究」的小論文題目，並拆解出 2~3 個核心研究問題。
-              </p>
-            </div>
+          <div>
+            <h3 id="step-guide-title" class="text-xs font-black text-indigo-900">1. 定義問題（Task Definition）</h3>
+            <p id="step-guide-desc" class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+              把寬泛的興趣縮小成「具體、可研究」的小論文題目，並拆解出 2~3 個核心研究問題。
+            </p>
           </div>
           <!-- Step-Specific Interactive Quick Prompts -->
           <div id="step-quick-actions" class="mt-2 flex flex-wrap gap-1.5">
@@ -787,15 +723,9 @@
 
       <!-- Topic Context Bar & One-Click Sample Topics -->
       <div class="px-3 py-2 bg-amber-50/80 border-b border-amber-200/70">
-        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-          <div class="flex items-center gap-1 bg-white border border-amber-300 rounded-lg px-2 py-1">
-            <i class="fa-solid fa-user-graduate text-indigo-600 text-xs"></i>
-            <input id="student-name-input" type="text" placeholder="班級/座號或暱稱" onchange="handleStudentProfileChange()" class="w-24 sm:w-28 text-xs focus:outline-none text-slate-800" title="選填：方便後台紀錄辨識學習歷程" />
-          </div>
-          <div class="flex-1 flex items-center gap-1.5 min-w-[180px]">
-            <i class="fa-solid fa-bookmark text-amber-600 text-xs"></i>
-            <input id="research-topic-input" type="text" placeholder="輸入你的小論文題目（或點下方範例）..." onchange="handleTopicInputChange()" class="flex-1 text-xs bg-white border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400 text-slate-800" />
-          </div>
+        <div class="flex items-center gap-1.5 mb-1.5">
+          <i class="fa-solid fa-bookmark text-amber-600 text-xs"></i>
+          <input id="research-topic-input" type="text" placeholder="輸入你的小論文題目（或點下方範例一鍵代入）..." class="flex-1 text-xs bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400 text-slate-800" />
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           <span class="text-[10px] font-bold text-amber-800 shrink-0">一鍵代入範例：</span>
@@ -818,13 +748,13 @@
           <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
             <i class="fa-solid fa-robot"></i>
           </div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs text-slate-700 space-y-2 max-w-[90%]">
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs text-slate-700 space-y-2 max-w-[92%]">
             <p class="font-bold text-slate-900">同學你好！我是你的「Big6 小論文圖書館導航員」🧭</p>
             <p class="leading-relaxed">
-              寫小論文最怕「題目太大」或「只用 Google 隨便找資料」！你可以點選上方的<strong>一鍵代入範例題目</strong>，或直接輸入你想研究的領域，我會依照 <strong>Big6 六大步驟</strong>帶你一步步出發，並告訴你該去哪座「圖書館資源島嶼」挖寶！
+              寫小論文最怕「題目太大」或「只用一般搜尋引擎隨便找資料」！你可以點選上方的<strong>一鍵代入範例題目</strong>，或輸入你想研究的領域，我會依照 <strong>Big6 六大步驟</strong>引導你，並告訴你該前往哪座<strong>圖書館資源島嶼</strong>尋找最可靠的實體與數位館藏！
             </p>
             <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-[11px] text-sky-900">
-              💡 <strong>小秘訣：</strong>點選地圖上的任意島嶼，也可以直接呼叫我為你示範該資料庫的「布林邏輯關鍵字」喔！
+              💡 <strong>互動小秘訣：</strong>點選地圖上的任意島嶼，也可以直接呼叫我為你示範該資料庫的「AND / OR 布林邏輯關鍵字」喔！
             </div>
           </div>
         </div>
@@ -839,7 +769,7 @@
           <button type="button" id="gemini-api-key-clear-btn" onclick="clearGeminiApiKey()" class="hidden shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold transition">清除</button>
         </div>
         <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">
-          <span id="gemini-api-key-status">尚未設定 key，AI 問答暫時無法使用。</span>
+          <span id="gemini-api-key-status">尚未設定 key，將以離線導航回覆。</span>
           Key 只保存在你這台裝置的瀏覽器裡，不會上傳到本站；還沒有 key 可到
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">Google AI Studio</a>
           免費申請。
@@ -849,7 +779,7 @@
       <!-- Chat Input Form -->
       <div class="p-3 bg-white border-t border-slate-200">
         <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
-          <textarea id="chat-input" rows="2" placeholder="輸入你的題目構想、找到的文獻摘要，或點擊上方快捷按鈕..." class="flex-1 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 resize-none text-slate-800" onkeydown="handleInputKeydown(event)"></textarea>
+          <textarea id="chat-input" rows="2" placeholder="輸入你的題目構想、遇到的找資料困難，或點擊上方快捷按鈕..." class="flex-1 text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 resize-none text-slate-800" onkeydown="handleInputKeydown(event)"></textarea>
           <button type="submit" id="chat-submit-btn" class="h-10 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition shrink-0">
             <span>發送</span>
             <i class="fa-solid fa-paper-plane"></i>
@@ -868,106 +798,96 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- BACKEND ANALYTICS & LOGS MODAL (後台紀錄與學習歷程分析)                      -->
-  <!-- ========================================================================= -->
-  <div id="backend-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
-    <div class="bg-white w-full max-w-6xl h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+  <!-- Backend Monitor & Learning Analytics Modal (Teacher / Librarian View) -->
+  <div id="backend-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
       <!-- Modal Header -->
       <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-amber-300 text-lg">
-            <i class="fa-solid fa-database"></i>
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 text-amber-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-tower-observation"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-black tracking-tight">後台紀錄與學習歷程分析儀表板</h2>
-              <span id="backend-conn-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                雲端資料庫即時連線
+              <h2 class="text-base sm:text-lg font-black tracking-tight">即時後台監控與學習歷程儀表板</h2>
+              <span id="db-connection-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                雲端同步就緒
               </span>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5">完整追蹤學生搜尋軌跡、圖書館島嶼探索行為與 Big6 AI 對話歷程（支援匯出研究報表）</p>
+            <p class="text-xs text-slate-300 mt-0.5">
+              免註冊匿名工作階段：<code id="current-session-id-display" class="text-amber-300 bg-white/10 px-1.5 py-0.5 rounded">初始化中...</code>
+            </p>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="exportLogsToCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+          <button type="button" onclick="exportLogsToCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
             <i class="fa-solid fa-file-csv"></i>
-            <span>匯出 CSV 報表</span>
+            <span>匯出 Excel (CSV)</span>
           </button>
-          <button onclick="exportLogsToJSON()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-            <i class="fa-solid fa-file-code"></i>
-            <span>匯出 JSON</span>
+          <button type="button" onclick="exportLogsToJSON()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/15">
+            <i class="fa-solid fa-code"></i>
+            <span class="hidden sm:inline">匯出 JSON</span>
           </button>
-          <button onclick="closeBackendModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition ml-1" title="關閉後台">
+          <button type="button" onclick="closeBackendModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition ml-1" title="關閉後台">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
       </div>
 
       <!-- KPI Summary Cards -->
-      <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-compass"></i>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-slate-50 border-b border-slate-200">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+            <span>總探索與互動紀錄</span>
+            <i class="fa-solid fa-compass text-sky-500"></i>
           </div>
-          <div>
-            <div class="text-[11px] font-bold text-slate-500">總探索與搜尋次數</div>
-            <div id="kpi-total-searches" class="text-xl font-black text-slate-900">0</div>
-          </div>
+          <div id="kpi-total-events" class="text-2xl font-black text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">含點擊島嶼、篩選、外連與對話</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-comments"></i>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+            <span>Big6 AI 對話回合</span>
+            <i class="fa-solid fa-comments text-indigo-500"></i>
           </div>
-          <div>
-            <div class="text-[11px] font-bold text-slate-500">總 AI 對話問答數</div>
-            <div id="kpi-total-chats" class="text-xl font-black text-slate-900">0</div>
-          </div>
+          <div id="kpi-ai-chats" class="text-2xl font-black text-indigo-700 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">完整記錄學生提問與 AI 引導</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-island-tropical fa-mountain-sun"></i>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+            <span>最熱門知識島嶼</span>
+            <i class="fa-solid fa-island-tropical text-emerald-500"></i>
           </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-bold text-slate-500">最熱門資源島嶼</div>
-            <div id="kpi-top-island" class="text-sm font-black text-emerald-800 truncate">尚無紀錄</div>
-          </div>
+          <div id="kpi-top-island" class="text-base sm:text-lg font-black text-emerald-700 mt-1.5 truncate">尚無資料</div>
+          <div id="kpi-top-island-count" class="text-[11px] text-slate-400 mt-0.5">累計探索 0 次</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
-            <i class="fa-solid fa-stairs"></i>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+            <span>最常諮詢 Big6 步驟</span>
+            <i class="fa-solid fa-list-ol text-amber-500"></i>
           </div>
-          <div class="min-w-0">
-            <div class="text-[11px] font-bold text-slate-500">最常使用 Big6 步驟</div>
-            <div id="kpi-top-step" class="text-sm font-black text-amber-800 truncate">尚無紀錄</div>
-          </div>
+          <div id="kpi-top-step" class="text-base sm:text-lg font-black text-amber-700 mt-1.5 truncate">步驟 1：定義問題</div>
+          <div id="kpi-top-step-count" class="text-[11px] text-slate-400 mt-0.5">協助教師掌握學生卡關階段</div>
         </div>
       </div>
 
-      <!-- Tabs & Search Filter Bar -->
-      <div class="px-5 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <!-- Tab Buttons -->
-        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button onclick="switchBackendTab('chats')" id="tab-btn-chats" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-white text-indigo-700 shadow-xs transition flex items-center gap-1.5">
-            <i class="fa-solid fa-robot"></i>
-            <span>對話紀錄 (AI Chat Logs)</span>
-            <span id="tab-count-chats" class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 text-[10px]">0</span>
-          </button>
-          <button onclick="switchBackendTab('searches')" id="tab-btn-searches" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-magnifying-glass-chart"></i>
-            <span>探索與搜尋軌跡 (Search Logs)</span>
-            <span id="tab-count-searches" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px]">0</span>
-          </button>
-        </div>
-
-        <!-- Filters inside Backend -->
+      <!-- Filter Bar for Logs -->
+      <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="backend-step-filter" onchange="renderBackendTables()" class="text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">所有 Big6 步驟</option>
+          <select id="log-type-filter" onchange="renderBackendLogsTable()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部紀錄類型</option>
+            <option value="ai_chat">🤖 AI 對話問答</option>
+            <option value="island_visit">🏝️ 島嶼探索點擊</option>
+            <option value="ai_resource_click">🎯 AI 推薦資源直達</option>
+            <option value="external_link">🔗 外部館藏網站前往</option>
+            <option value="topic_set">📌 研究題目設定</option>
+          </select>
+
+          <select id="log-step-filter" onchange="renderBackendLogsTable()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部 Big6 步驟</option>
             <option value="1">步驟 1：定義問題</option>
             <option value="2">步驟 2：搜尋策略</option>
             <option value="3">步驟 3：取得資訊</option>
@@ -975,438 +895,308 @@
             <option value="5">步驟 5：綜合資訊</option>
             <option value="6">步驟 6：評鑑檢核</option>
           </select>
+        </div>
 
-          <div class="relative">
-            <i class="fa-solid fa-search text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="backend-keyword-filter" type="text" oninput="renderBackendTables()" placeholder="搜尋題目、關鍵字或學生暱稱..." class="text-xs bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-1.5 w-48 sm:w-60 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+          <div class="relative flex-1 sm:w-64">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="log-search-input" type="text" oninput="renderBackendLogsTable()" placeholder="搜尋題目、關鍵字、對話內容..." class="w-full text-xs bg-slate-100 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
       </div>
 
-      <!-- Backend Main Content Area -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-50/80">
-        <!-- TAB 1: AI CHAT LOGS -->
-        <div id="backend-panel-chats" class="space-y-3">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- TAB 2: SEARCH & ISLAND EXPLORATION LOGS -->
-        <div id="backend-panel-searches" class="hidden">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase">
-                  <th class="py-2.5 px-3.5 whitespace-nowrap">時間戳記</th>
-                  <th class="py-2.5 px-3.5 whitespace-nowrap">學生 / 識別碼</th>
-                  <th class="py-2.5 px-3.5 whitespace-nowrap">行為類型</th>
-                  <th class="py-2.5 px-3.5 whitespace-nowrap">目標島嶼 / 資源</th>
-                  <th class="py-2.5 px-3.5">詳細內容 / 題目</th>
-                  <th class="py-2.5 px-3.5 whitespace-nowrap">當時 Big6 步驟</th>
-                </tr>
-              </thead>
-              <tbody id="backend-search-tbody" class="divide-y divide-slate-100 text-xs text-slate-700">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Footer: Deployment & Privacy Tip -->
-      <div class="px-5 py-2.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-shield-halved text-indigo-600"></i>
-          <span>目前使用者識別碼：<code id="backend-current-uid" class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">載入中...</code></span>
-        </div>
-        <div>
-          <span>提示：若需公開分享給全校學生填寫並彙整紀錄，可將此單一 HTML 檔案部署至 GitHub Pages、Vercel 或學校網頁伺服器。</span>
+      <!-- Logs Table Container -->
+      <div class="flex-1 overflow-auto bg-slate-50/60 p-3 sm:p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-2xs">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase">
+                <th class="py-2.5 px-3 w-36">時間</th>
+                <th class="py-2.5 px-3 w-28">行為類型</th>
+                <th class="py-2.5 px-3 w-28">Big6 步驟</th>
+                <th class="py-2.5 px-3 w-44">研究題目 / 目標島嶼</th>
+                <th class="py-2.5 px-3">搜尋關鍵字 / AI 對話摘要</th>
+              </tr>
+            </thead>
+            <tbody id="backend-logs-tbody" class="divide-y divide-slate-100 text-xs text-slate-700">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK (Modular v11.6.1) -->
+  <!-- Firebase Cloud Sync Module (Anonymous Auth + Realtime Monitoring Logs) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Expose Firebase helpers to window so existing inline handlers seamlessly log events
-    window.BackendDB = {
-      ready: false,
-      user: null,
+    window.BackendMonitor = {
+      logs: [],
+      userId: 'guest-' + Math.random().toString(36).substring(2, 10),
       db: null,
-      appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id',
-      searchLogs: [],
-      chatLogs: [],
-      sessionFallbackId: 'STU-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'thesis-island-default',
+      isCloudConnected: false,
 
       async init() {
-        const statusText = document.getElementById('cloud-sync-text');
-        const uidEl = document.getElementById('backend-current-uid');
+        const sessionDisplay = document.getElementById('current-session-id-display');
+        if (sessionDisplay) sessionDisplay.textContent = this.userId;
+
         try {
           if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-            throw new Error('無雲端設定，啟用本機工作階段紀錄');
+            this.updateConnectionStatus(false, '本機即時紀錄模式');
+            return;
           }
           const firebaseConfig = JSON.parse(__firebase_config);
           const app = initializeApp(firebaseConfig);
           const auth = getAuth(app);
           this.db = getFirestore(app);
 
-          // RULE 3: Auth BEFORE Firestore queries
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
           } else {
             await signInAnonymously(auth);
           }
 
-          onAuthStateChanged(auth, (user) => {
-            if (user) {
-              this.user = user;
-              this.ready = true;
-              if (statusText) statusText.textContent = '已儲存至後台資料庫';
-              if (uidEl) uidEl.textContent = user.uid;
-              this.subscribeToLogs();
+          if (auth.currentUser && auth.currentUser.uid) {
+            this.userId = auth.currentUser.uid;
+            if (sessionDisplay) sessionDisplay.textContent = this.userId;
+          }
+
+          this.isCloudConnected = true;
+          this.updateConnectionStatus(true, '雲端即時同步中');
+
+          const logsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs');
+          onSnapshot(logsCol, (snapshot) => {
+            const cloudLogs = [];
+            snapshot.forEach((docSnap) => {
+              cloudLogs.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            cloudLogs.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+            this.logs = cloudLogs;
+            if (typeof window.refreshBackendUI === 'function') {
+              window.refreshBackendUI();
             }
+          }, () => {
+            this.updateConnectionStatus(false, '本機即時紀錄模式');
           });
-        } catch (err) {
-          console.warn('Firestore fallback mode:', err.message);
-          this.ready = false;
-          if (statusText) statusText.textContent = '本機工作階段紀錄中';
-          if (uidEl) uidEl.textContent = this.sessionFallbackId;
-          window.updateBackendKPIsAndTables();
+        } catch (e) {
+          this.updateConnectionStatus(false, '本機即時紀錄模式');
         }
       },
 
-      subscribeToLogs() {
-        if (!this.user || !this.db) return;
-
-        // RULE 1: Strict path /artifacts/{appId}/public/data/{collectionName}
-        // RULE 2: Simple collection() queries without orderBy/limit, sort in JS memory
-        const searchCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'search_and_island_logs');
-        onSnapshot(searchCol, (snapshot) => {
-          const items = [];
-          snapshot.forEach(doc => {
-            items.push({ id: doc.id, ...doc.data() });
-          });
-          items.sort((a, b) => (b.clientTimestamp || 0) - (a.clientTimestamp || 0));
-          this.searchLogs = items;
-          window.updateBackendKPIsAndTables();
-        }, (error) => {
-          console.error('search_and_island_logs listener error:', error);
-        });
-
-        const chatCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'ai_chat_logs');
-        onSnapshot(chatCol, (snapshot) => {
-          const items = [];
-          snapshot.forEach(doc => {
-            items.push({ id: doc.id, ...doc.data() });
-          });
-          items.sort((a, b) => (b.clientTimestamp || 0) - (a.clientTimestamp || 0));
-          this.chatLogs = items;
-          window.updateBackendKPIsAndTables();
-        }, (error) => {
-          console.error('ai_chat_logs listener error:', error);
-        });
-      },
-
-      getStudentLabel() {
-        const nickname = document.getElementById('student-name-input')?.value.trim();
-        const uidShort = this.user?.uid ? this.user.uid.slice(0, 8) : this.sessionFallbackId;
-        return nickname ? `${nickname} (${uidShort})` : `訪客 (${uidShort})`;
-      },
-
-      async logSearchAction(actionType, targetResource, details = '') {
-        const statusText = document.getElementById('cloud-sync-text');
-        if (statusText) statusText.textContent = '雲端同步中...';
-
-        const now = Date.now();
-        const topic = document.getElementById('research-topic-input')?.value.trim() || '';
-        const entry = {
-          userId: this.user?.uid || this.sessionFallbackId,
-          studentLabel: this.getStudentLabel(),
-          actionType,
-          targetResource,
-          details,
-          topic,
-          big6Step: window.currentBig6Step || 1,
-          clientTimestamp: now,
-          formattedTime: new Date(now).toLocaleString('zh-TW', { hour12: false })
-        };
-
-        if (this.ready && this.user && this.db) {
-          try {
-            const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'search_and_island_logs');
-            await addDoc(colRef, {
-              ...entry,
-              createdAt: serverTimestamp()
-            });
-            if (statusText) statusText.textContent = '已儲存至後台資料庫';
-          } catch (e) {
-            console.error('Failed to write search log:', e);
-            this.searchLogs.unshift(entry);
-            window.updateBackendKPIsAndTables();
-            if (statusText) statusText.textContent = '已暫存至本機紀錄';
-          }
-        } else {
-          this.searchLogs.unshift(entry);
-          window.updateBackendKPIsAndTables();
-          if (statusText) statusText.textContent = '本機工作階段紀錄中';
+      updateConnectionStatus(connected, label) {
+        const badge = document.getElementById('db-connection-badge');
+        if (badge) {
+          badge.textContent = label;
+          badge.className = connected
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30';
         }
       },
 
-      async logChatInteraction(userMessage, aiResponse, recommendedIsland = '') {
-        const statusText = document.getElementById('cloud-sync-text');
-        if (statusText) statusText.textContent = '雲端同步中...';
-
-        const now = Date.now();
-        const topic = document.getElementById('research-topic-input')?.value.trim() || '未設定題目';
+      async recordEvent(eventData) {
+        const now = new Date();
         const entry = {
-          userId: this.user?.uid || this.sessionFallbackId,
-          studentLabel: this.getStudentLabel(),
-          big6Step: window.currentBig6Step || 1,
-          topic,
-          userMessage,
-          aiResponse,
-          recommendedIsland,
-          clientTimestamp: now,
-          formattedTime: new Date(now).toLocaleString('zh-TW', { hour12: false })
+          userId: this.userId,
+          timestampMs: now.getTime(),
+          timeStr: now.toLocaleString('zh-TW', { hour12: false }),
+          type: eventData.type || 'explore',
+          big6Step: Number(eventData.big6Step || 1),
+          topic: eventData.topic || '未設定題目',
+          islandName: eventData.islandName || '-',
+          userQuery: eventData.userQuery || '',
+          aiSummary: eventData.aiSummary || ''
         };
 
-        if (this.ready && this.user && this.db) {
+        // Optimistic local push so UI updates immediately
+        this.logs.unshift(entry);
+        if (typeof window.refreshBackendUI === 'function') {
+          window.refreshBackendUI();
+        }
+
+        if (this.isCloudConnected && this.db) {
           try {
-            const colRef = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'ai_chat_logs');
-            await addDoc(colRef, {
-              ...entry,
-              createdAt: serverTimestamp()
-            });
-            if (statusText) statusText.textContent = '已儲存至後台資料庫';
-          } catch (e) {
-            console.error('Failed to write chat log:', e);
-            this.chatLogs.unshift(entry);
-            window.updateBackendKPIsAndTables();
-            if (statusText) statusText.textContent = '已暫存至本機紀錄';
+            const logsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs');
+            await addDoc(logsCol, entry);
+          } catch (err) {
+            // Keep local entry silently if write fails
           }
-        } else {
-          this.chatLogs.unshift(entry);
-          window.updateBackendKPIsAndTables();
-          if (statusText) statusText.textContent = '本機工作階段紀錄中';
         }
       }
     };
 
-    window.BackendDB.init();
+    window.BackendMonitor.init();
   </script>
 
   <script>
     // =========================================================================
-    // 1. COMPREHENSIVE LIBRARY RESOURCE DATA (Taiwan NCL & Public Libraries)
+    // 1. ISLAND & LIBRARY RESOURCES KNOWLEDGE BASE
     // =========================================================================
     const ISLAND_DATA = {
       'ncl-digital': {
         id: 'ncl-digital',
-        name: '數位典藏群島 — 國家圖書館數位資源',
-        shortName: '數位典藏群島',
-        badge: '國家圖書館 • 數位資源',
-        subtag: '文獻探討與學術權威資料首選',
-        headerGradient: 'from-indigo-600 via-indigo-700 to-purple-800',
+        badge: '數位典藏群島',
+        subtag: '國家圖書館核心學術資料庫',
+        title: '🏛️ 數位典藏群島（國圖數位資源）',
+        desc: '匯集全臺灣最權威的博碩士論文、學術期刊與報紙影像典藏，適合尋找嚴謹學術文獻與歷史一手史料。',
+        gradientClass: 'from-indigo-700 via-indigo-600 to-blue-600',
         themeColor: 'indigo',
-        description: '國家圖書館建置的免費國家級學術資料庫，收錄全台灣博碩士論文、核心學術期刊與珍貴歷史典藏，是高中小論文「文獻探討」最具公信力的寶庫！',
         resources: [
           {
             title: '臺灣博碩士論文知識加值系統',
             org: '國家圖書館',
             orgType: 'ncl',
             format: 'digital',
-            formatLabel: '數位資源（免費註冊可下載授權電子全文）',
-            stages: ['文獻探討', '研究方法設計'],
-            summary: '收錄全國大專院校博碩士學位論文書目與摘要，部分經作者授權之論文可直接免費下載 PDF 全文，最適合用來觀察「前人如何設計研究方法與問卷」。',
-            searchTip: '在「進階檢索」中，將題目拆解為兩個核心概念，使用布林邏輯 AND 連結（例：題目="睡眠" AND 題目="學習成效"），並勾選「有電子全文」加快閱讀速度！',
+            formatLabel: '免費線上數位資料庫',
+            stages: ['題目發想', '文獻探討', '研究方法設計'],
+            summary: '收錄全國大學校院博碩士論文摘要與公開電子全文。參考碩士論文的「第一章 緒論」與「參考文獻」，能最快掌握該領域的學術脈絡與經典書單。',
+            searchTip: '免費註冊個人帳號登入後，勾選「電子全文」限制條件即可直接下載已授權 PDF；若無電子全文，可抄錄索書號前往國圖閱覽或申請館際複印。',
             url: 'https://ndltd.ncl.edu.tw/',
-            urlNote: '免費註冊個人帳號即可線上瀏覽與下載授權全文'
+            urlNote: '建議搭配布林邏輯（如：睡眠 AND 高中生）精準檢索'
           },
           {
-            title: '臺灣期刊論文索引系統（PerioPath）',
+            title: '臺灣期刊論文索引系統',
             org: '國家圖書館',
             orgType: 'ncl',
             format: 'digital',
-            formatLabel: '數位資源（部分開放免費全文 / 館內全文）',
-            stages: ['前言背景', '文獻探討', '研究分析'],
-            summary: '收錄台灣及港澳地區出版的數千種學術期刊、學報與專業雜誌文章。期刊論文篇幅較短（約 10~20 頁），非常適合高中生快速掌握專家學者的核心觀點。',
-            searchTip: '若找到無線上全文的期刊，可記下「刊名、卷期、頁碼」，利用國圖「遠距圖書服務」或前往公共圖書館館際互借取得。',
+            formatLabel: '免費線上數位資料庫',
+            stages: ['文獻探討', '論點佐證'],
+            summary: '收錄臺灣出版的中外文期刊、學報論文書目與摘要，並整合國圖及各大資料庫的電子全文連結，是小論文引用學術期刊的首選入口。',
+            searchTip: '在進階檢索中設定「出版年：近 5 年」，並善用「同義詞擴展」功能，系統還會自動產生標準引註格式供參考！',
             url: 'https://tpl.ncl.edu.tw/',
-            urlNote: '支援關鍵字、作者、刊名檢索，並可直接匯出標準引註格式'
+            urlNote: '點選「電子全文」圖示可直接連結至免費授權文章'
           },
           {
-            title: '臺灣記憶 Taiwan Memory / 臺灣華文電子書庫',
+            title: '臺灣記憶 Taiwan Memory & 數位典藏系統',
             org: '國家圖書館',
             orgType: 'ncl',
             format: 'digital',
-            formatLabel: '數位資源（免登入直接線上瀏覽）',
-            stages: ['前言歷史脈絡', '地方文史實證'],
-            summary: '「臺灣記憶」收錄日治時期至戰後的歷史老照片、明信片、地方志與古契書；「臺灣華文電子書庫」則收錄大量 1949 年前後及早期絕版公開版權圖書。',
-            searchTip: '撰寫「台灣史、地理、地方老街變遷、文化保存」類小論文時，引用老照片或早期地方志作為第一手史料（記得註明典藏來源），能大幅提升作品亮點！',
+            formatLabel: '數位史料與老照片庫',
+            stages: ['歷史演變背景', '地方文史實證'],
+            summary: '典藏日治時期至戰後的臺灣老照片、明信片、地方志、古契書與名人手稿，非常適合文史、地理與地方創生類小論文尋找一手圖片與史料證據。',
+            searchTip: '輸入地名（如「大溪」、「淡水」）或歷史事件關鍵字，即可找到不同年代的影像對比素材（引用圖片務必註明典藏來源）。',
             url: 'https://tm.ncl.edu.tw/',
-            urlNote: '免帳號直接線上閱覽高解析度歷史文獻與電子古籍'
-          },
-          {
-            title: '政府公報資訊網 / 政府統計資訊網',
-            org: '國家圖書館 / 行政院主計總處',
-            orgType: 'ncl',
-            format: 'digital',
-            formatLabel: '數位資源（公開政府資料）',
-            stages: ['前言數據佐證', '政策法規分析'],
-            summary: '收錄中央及地方政府機關發布的法規命令、施政計畫、會議紀錄與官方統計年報，適合用於社會科學、法政、環保與經濟類小論文的數據佐證。',
-            searchTip: '檢索時可限定「發布機關」（如教育部、環境部、衛生福利部）與「日期區間」，取得最新官方數據以強化問題意識的說服力。',
-            url: 'https://gaz.ncl.edu.tw/',
-            urlNote: '提供一站式跨部會公報全文檢索與下載'
+            urlNote: '適合鄉土文史、建築演變與社會變遷主題'
           }
         ]
       },
-
       'public-digital': {
         id: 'public-digital',
-        name: '雲端知識港 — 公共圖書館數位資源',
-        shortName: '雲端知識港',
-        badge: '公共圖書館 • 數位資源',
-        subtag: '在家免出門！辦張數位借閱證就能用',
-        headerGradient: 'from-sky-600 via-cyan-600 to-blue-700',
+        badge: '雲端知識港',
+        subtag: '國立公共資訊圖書館 & 縣市公共圖書館數位服務',
+        title: '☁️ 雲端知識港（公圖數位資源）',
+        desc: '只要一張免費的公共圖書館借閱證，在家就能 24 小時免費使用價值數十萬元的付費學術期刊庫、電子書與新聞資料庫！',
+        gradientClass: 'from-sky-600 via-cyan-600 to-teal-600',
         themeColor: 'sky',
-        description: '只要線上申辦「國立公共資訊圖書館（國資圖）」或「各縣市立圖書館」免費借閱證，就能在手機或電腦上免費使用付費等級的電子書、華藝學術論文與新聞資料庫！',
         resources: [
           {
-            title: '國資圖「數位資源入口網」（含華藝 Airiti Library）',
+            title: '國立公共資訊圖書館（國資圖）電子書服務平台',
             org: '國立公共資訊圖書館',
             orgType: 'public',
             format: 'digital',
-            formatLabel: '數位資源（線上免費辦證即可遠端使用）',
-            stages: ['文獻探討', '跨領域資料蒐集'],
-            summary: '全台高中生必備神器！透過國資圖數位借閱證登入，即可免費使用「華藝線上圖書館（Airiti Library）」下載大量台灣學術期刊全文，不再被付費牆擋住！',
-            searchTip: '前往國資圖官網線上申請「數位借閱證」（約 1~2 個工作天審核通過），登入入口網後搜尋「華藝」即可直接下載 PDF。',
+            formatLabel: '全臺通用免費電子書庫',
+            stages: ['背景知識建立', '概念定義', '專書引用'],
+            summary: '提供超過數十萬冊中文電子書與有聲書，涵蓋社會科學、自然科普、心理教育與文學藝術，全臺高中生皆可線上免費申辦數位借閱證使用。',
+            searchTip: '研究初期先借閱 1～2 本入門專書快速理解專有名詞；引用電子書時，同樣依照「圖書」格式標註作者、書名、出版者與年份。',
+            url: 'https://ebook.nlpi.edu.tw/',
+            urlNote: '支援手機 App 與網頁版線上閱讀，無需等待實體書運送'
+          },
+          {
+            title: '華藝線上圖書館（Airiti Library）公共圖書館授權版',
+            org: '國立公共資訊圖書館 / 各縣市公共圖書館',
+            orgType: 'public',
+            format: 'digital',
+            formatLabel: '付費級學術期刊免費遠端存取',
+            stages: ['文獻探討', '數據與實證分析'],
+            summary: '臺灣使用率最高的中文學術期刊與學位論文全文庫！透過國資圖或臺北市立圖書館等「數位資源入口網」登入，即可免費下載大量學術論文 PDF。',
+            searchTip: '先至「國資圖數位資源入口網」或「北市圖電子資源整合查詢系統」登入借閱證號，再點選「華藝線上圖書館」即可享機構授權全文下載！',
             url: 'https://ers.nlpi.edu.tw/',
-            urlNote: '全國民眾皆可線上免費申辦國資圖數位借閱證'
+            urlNote: '高中生在家免費下載學術 PDF 的最強秘密武器'
           },
           {
-            title: 'HyRead 電子書 / 台灣雲端書庫',
-            org: '各縣市立公共圖書館（北市圖、新北圖、高市圖等）',
+            title: '知識贏家 / 聯合知識庫（報紙全文資料庫）',
+            org: '各縣市公共圖書館數位資源網',
             orgType: 'public',
             format: 'digital',
-            formatLabel: '數位資源（免費借閱科普與專題書籍）',
-            stages: ['建立基礎概念', '文獻探討'],
-            summary: '提供數萬冊繁體中文電子書與當期雜誌（如《科學人》、《天下》、《遠見》、《國家地理》），適合在研究初期快速建立主題背景知識。',
-            searchTip: '使用「點數制」的台灣雲端書庫或計次服務，不用排隊等待預約即可立刻線上閱讀雜誌與專書！',
-            url: 'https://ebook.hyread.com.tw/',
-            urlNote: '選擇所屬縣市立圖書館並輸入借閱證號即可免費借閱'
-          },
-          {
-            title: '報紙與新聞資料庫（聯合知識庫 / 知識贏家）',
-            org: '國立公共資訊圖書館 / 臺北市立圖書館等',
-            orgType: 'public',
-            format: 'digital',
-            formatLabel: '數位資源（需透過圖書館電子資源系統登入）',
-            stages: ['前言時事背景', '案例與輿情分析'],
-            summary: '收錄《聯合報》、《經濟日報》、《中國時報》、《工商時報》等數十年來的完整新聞報導原版影像與全文，比一般網路搜尋更完整且具可信度。',
-            searchTip: '善用「新聞標題」與「日期範圍」篩選，追蹤某項社會議題（如交通改革、環保政策）在不同年份的報導演變。',
-            url: 'https://erm.tpml.edu.tw/',
-            urlNote: '透過北市圖或國資圖電子資源整合查詢系統登入使用'
-          },
-          {
-            title: '公共圖書館線上影音與有聲書平台（Kono / 隨身聽）',
-            org: '各公共圖書館聯盟',
-            orgType: 'public',
-            format: 'digital',
-            formatLabel: '數位資源（多媒體學習資源）',
-            stages: ['靈感啟發', '跨領域背景理解'],
-            summary: '收錄紀實影片、專題講座與電子雜誌文章精選，適合在定義問題階段快速瀏覽各領域熱門議題與社會趨勢。',
-            searchTip: '可使用雜誌文章關鍵字搜尋功能，快速定位特定議題的專題報導段落。',
-            url: 'https://www.nlpi.edu.tw/',
-            urlNote: '透過公共圖書館數位閱讀專區免費登入'
+            formatLabel: '新聞時事與輿情資料庫',
+            stages: ['研究動機（時事切入）', '社會現象佐證'],
+            summary: '完整收錄聯合報系、中國時報、工商時報等歷年新聞報導與專題分析，適合探討近期社會議題、政策爭論與媒體報導趨勢。',
+            searchTip: '設定「報導日期區間」可統計某議題在各年度的報導數量變化；引用報紙時須完整寫出記者、標題、報紙名稱、版次與年月日。',
+            url: 'https://ers.nlpi.edu.tw/',
+            urlNote: '需透過公共圖書館電子資源入口網驗證借閱證登入'
           }
         ]
       },
-
       'physical-lib': {
         id: 'physical-lib',
-        name: '實體館藏大陸 — 國圖與公共圖書館現場服務',
-        shortName: '實體館藏大陸',
-        badge: '國圖 & 公共圖書館 • 實體館藏',
-        subtag: '深入書庫、館際互借與小組討論空間',
-        headerGradient: 'from-emerald-600 via-teal-600 to-green-700',
+        badge: '實體館藏大陸',
+        subtag: '國家圖書館現場閱覽 & 全臺公共圖書館跨館服務',
+        title: '📚 實體館藏大陸（現場與館際互借）',
+        desc: '有些經典專書、絕版期刊與微縮資料只有實體館藏才找得到！善用線上預約跨館通閱與國圖閱覽服務，讓實體書籍送到家附近。',
+        gradientClass: 'from-emerald-700 via-emerald-600 to-teal-600',
         themeColor: 'emerald',
-        description: '許多經典專書、地方文史專刊與珍貴特藏只有紙本館藏！善用實體圖書館的「跨館通閱」、「館際互借」與「參考諮詢服務」，能讓你的資料深度遠超同儕。',
         resources: [
           {
-            title: '國家圖書館（中山南路總館）現場閱覽與特藏服務',
-            org: '國家圖書館（臺北市中正區中山南路 20 號）',
+            title: '全國圖書書目資訊網（NBINet）與館際互借',
+            org: '國家圖書館 / 全國各級圖書館',
             orgType: 'ncl',
             format: 'physical',
-            formatLabel: '實體館藏（館內閱覽、不外借）',
-            stages: ['深度文獻探討', '罕見史料查閱'],
-            summary: '依法典藏中華民國所有出版圖書、期刊與報紙，擁有最齊全的紙本館藏、政府出版品閱覽區、漢學研究中心及日治時期文獻特藏。',
-            searchTip: '【高中生入館提醒】年滿 16 歲（或未滿 16 歲但因研究需要持有學校證明文件者）可免費申辦國圖閱覽證入館！館內書籍僅限館內閱覽與合乎著作權之影印，不可借出館外。',
-            url: 'https://www.ncl.edu.tw/',
-            urlNote: '可先於「國圖館藏目錄查詢系統」確認書號與所在樓層再前往'
-          },
-          {
-            title: '公共圖書館實體借閱與「跨館通閱 / 預約」服務',
-            org: '各縣市立公共圖書館總館與分館',
-            orgType: 'public',
-            format: 'physical',
-            formatLabel: '實體館藏（免費借閱回家）',
-            stages: ['建立理論基礎', '深入閱讀專書'],
-            summary: '透過各縣市圖書館網站查詢館藏，即使書在別的行政區分館，也能免費申請「通閱服務」，書送到你家附近的便利商店或分館再取書！',
-            searchTip: '在館藏目錄找到一本好書後，務必查看該書的「中文圖書分類號（索書號）」與「主題詞」，直接去書架同一區往往能發現一整排相關好書！',
+            formatLabel: '跨館實體書目查詢與借閱',
+            stages: ['專書文獻蒐集', '深度理論建構'],
+            summary: '整合臺灣上百所大學圖書館、國家圖書館與公共圖書館的館藏目錄，一鍵查出全臺哪一間圖書館有你需要的實體書籍。',
+            searchTip: '先在 NBINet 確認書目，若屬於同縣市公共圖書館體系（如新北市圖、台中市圖、高市圖），可直接在線申請「跨館預約」送至離家最近的分館取書！',
             url: 'https://nbinet3.ncl.edu.tw/',
-            urlNote: '全國圖書書目資訊網（NBINet）可一次查詢全台各圖書館館藏分布'
+            urlNote: '善用「館藏地篩選」快速鎖定所在縣市可外借的圖書館'
           },
           {
-            title: '全國文獻傳遞服務系統（NDDS）館際互借',
-            org: '國家圖書館 / 大專院校與公共圖書館合作',
-            orgType: 'public',
+            title: '國家圖書館現場閱覽與參考諮詢服務',
+            org: '國家圖書館（臺北市中山南路20號）',
+            orgType: 'ncl',
             format: 'physical',
-            formatLabel: '實體 / 複印傳遞服務',
-            stages: ['進階文獻取得'],
-            summary: '當你要找的期刊文章或專書章節在一般公共圖書館找不到、卻在大學圖書館有館藏時，可透過所在縣市公共圖書館或學校圖書館申請「館際複印/借書」。',
-            searchTip: '申請前可先請教學校圖書館主任或公共圖書館櫃台，部分縣市公共圖書館對館際合作提供補助或代辦窗口。',
-            url: 'https://ndds.stpi.narl.org.tw/',
-            urlNote: '跨館取得大學圖書館與研究機構文獻之正式管道'
+            formatLabel: '國家級館藏現場調閱',
+            stages: ['關鍵文獻調閱', '資料查證'],
+            summary: '依法保存全國所有出版品（送存制度），凡滿 16 歲（高中生憑學生證或身分證）即可免費辦理「國家圖書館閱覽證」，入館調閱全臺最齊全的圖書、報刊與未公開電子檔之博碩士論文。',
+            searchTip: '前往國圖前，先在館藏目錄記下「索書號」與「館藏地」；遇到找不到資料時，可大膽向 2 樓參考諮詢櫃台館員請教檢索策略！',
+            url: 'https://www.ncl.edu.tw/',
+            urlNote: '館內資料僅限館內閱覽與合乎著作權之複印，不可外借回家'
           },
           {
-            title: '圖書館參考諮詢服務 & 多功能討論室預約',
-            org: '國家圖書館 & 各公共圖書館',
+            title: '縣市公共圖書館總館與高中圖書館閱覽服務',
+            org: '各縣市公共圖書館 / 各高中職圖書館',
             orgType: 'public',
             format: 'physical',
-            formatLabel: '現場服務與學習空間',
-            stages: ['全階段（選題、找資料、小組討論）'],
-            summary: '遇到找不到資料的瓶頸時，圖書館員（參考館員）就是最強外掛！此外，各縣市總館（如北市圖、新北圖總館、桃市圖新總館、高市圖總館）皆提供免費線上預約小組討論室。',
-            searchTip: '小論文最多可 3 人同組撰寫，週末可預約公共圖書館討論室，一邊翻閱館藏、一邊用電腦共同編輯文獻整理表！',
-            url: 'https://www.tpml.edu.tw/',
-            urlNote: '善用各大總館空間預約系統與線上參考諮詢表單'
+            formatLabel: '在地實體借閱與小組討論空間',
+            stages: ['主題探索', '小組討論與寫作'],
+            summary: '各縣市文化局圖書館與總館提供豐富的大眾科普、地方文史專區，並設有自修室、討論室與免費館內資料庫電腦工作站。',
+            searchTip: '若家中電腦無法連上某些資料庫，直接到縣市總館的「資訊檢索區」電腦使用，通常已自動開通館內 IP 授權！',
+            url: 'https://www.nlpi.edu.tw/',
+            urlNote: '可向就讀高中圖書館詢問是否提供跨校館際合作借書證'
           }
         ]
       },
-
       'ethics-lighthouse': {
         id: 'ethics-lighthouse',
-        name: '引用與學術倫理燈塔 — 小論文寫作規範',
-        shortName: '引用與倫理燈塔',
-        badge: '寫作規範 • 學術誠信',
-        subtag: '避免格式扣分與抄襲風險的守護燈塔',
-        headerGradient: 'from-amber-500 via-orange-500 to-amber-700',
+        badge: '引用與倫理燈塔',
+        subtag: '中學生網站小論文格式規範 & 學術誠信守則',
+        title: '🗼 引用與學術倫理燈塔（寫作與引註規範）',
+        desc: '好不容易找到優質資料，卻因為「引註格式錯誤」或「誤用不可靠網站」被淘汰太可惜了！出發與交稿前務必來燈塔校準方向。',
+        gradientClass: 'from-amber-600 via-orange-600 to-red-600',
         themeColor: 'amber',
-        description: '再豐富的研究資料，若格式不符或未正確標註出處，都可能在小論文競賽中遭到扣分甚至取消資格！出發前請務必點亮這座規範燈塔。',
         resources: [
           {
-            title: '全國高級中等學校小論文寫作比賽格式規範',
-            org: '中學生網站（教育部國教署指導）',
+            title: '中學生網站全國高級中等學校小論文寫作比賽引註與格式規範',
+            org: '教育部國教署 / 中學生網站',
             orgType: 'ncl',
             format: 'digital',
-            formatLabel: '官方比賽規範文件',
-            stages: ['大綱架構規劃', '完稿格式檢核'],
-            summary: '規定小論文必備六大架構：一、前言；二、文獻探討；三、研究方法；四、研究分析與結果；五、研究結論與建議；六、引註資料（含封面頁共 4~10 頁限制）。',
-            searchTip: '注意版面設定（A4 直式橫書、邊界上下左右 2cm、字體大小與行距規定），以及「引註資料」必須按筆畫或英文字母排序，且與內文引用一一對應！',
+            formatLabel: '官方比賽規定與格式手冊',
+            stages: ['架構規劃', '正文撰寫', '最終投稿檢核'],
+            summary: '明訂小論文必須包含「一、前言、二、文獻探討、三、研究方法與分析、四、結論與建議、伍、引註資料」五大架構，以及頁數（4～10 頁）、字體與版面要求。',
+            searchTip: '投稿前務必逐條核對最新一梯次「引註資料格式範例」，確認內文有引用的文獻都列在「伍、引註資料」，且未引用的不可列入！',
             url: 'https://www.shs.edu.tw/',
-            urlNote: '請以中學生網站公告之最新學年度《小論文寫作比賽引註資料格式範例》為準'
+            urlNote: '請以中學生網站公告之最新學年度比賽實施計畫為準'
           },
           {
             title: 'APA / MLA 引註資料格式撰寫指引',
@@ -1422,102 +1212,103 @@
           },
           {
             title: '學術倫理與生成式 AI 使用規範提醒',
-            org: '臺灣學術倫理教育資源中心 / 中學生網站規範',
-            orgType: 'public',
+            org: '中學生網站 / 臺灣學術倫理教育資源中心',
+            orgType: 'ncl',
             format: 'digital',
-            formatLabel: '學術誠信指南',
-            stages: ['運用資訊', '綜合寫作', '自我評鑑'],
-            summary: '使用資料時必須經過「閱讀理解 → 消化改寫（Paraphrasing）→ 標註來源」，連續直接抄錄原文未加引號與出處即構成抄襲。使用 AI 輔助時，僅能用於腦力激盪、關鍵字發想與語句潤飾，絕不可讓 AI 憑空捏造文獻或代寫全文！',
-            searchTip: 'AI 生成的文獻書目有時會出現「幻覺（虛構不存在的論文）」，務必回到本網頁的「數位典藏群島」或「雲端知識港」實際查證該篇文獻是否真實存在！',
+            formatLabel: '學術誠信與 AI 倫理指南',
+            stages: ['全階段（寫作與引註檢核）'],
+            summary: '小論文嚴禁抄襲、代寫或直接複製貼上生成式 AI 產出的文字，亦不可讓 AI 虛構不存在的參考文獻。所有引用他人觀點或數據之處皆須誠實改寫並標明出處。',
+            searchTip: '善用 Big6 AI 導師協助「發想問題、設計檢索關鍵字、檢核架構」，但實際引用的每一篇文獻都必須親自前往國圖或公圖資料庫查證核對！',
             url: 'https://ethics.moe.edu.tw/',
-            urlNote: '教育部臺灣學術倫理教育資源中心提供免費高中生學習單元'
+            urlNote: '可至教育部臺灣學術倫理教育資源中心免費修習高中生基礎課程'
           }
         ]
       }
     };
 
     // =========================================================================
-    // 2. BIG6 INFORMATION LITERACY STEP DEFINITIONS & QUICK PROMPTS
+    // 2. BIG6 INFORMATION LITERACY STEPS METADATA
     // =========================================================================
     const BIG6_STEPS = {
       1: {
-        num: 1,
-        title: '1. 定義問題（Task Definition）',
         short: '定義問題',
-        desc: '把寬泛的興趣縮小成「具體、可研究」的小論文題目，並拆解出 2~3 個核心研究問題（研究動機與目的）。',
+        title: '1. 定義問題（Task Definition）',
+        desc: '把寬泛的興趣縮小成「具體、可研究」的小論文題目，並拆解出 2~3 個核心研究問題。',
         quickPrompts: [
-          { label: '🎯 幫我把主題縮小成小論文題目', text: '我對這個主題很有興趣，請幫我縮小範圍，提供 3 個適合台灣高中生的小論文具體題目，並分別列出 3 個核心研究子問題：' },
-          { label: '📝 幫我構思「前言」研究動機', text: '請針對我的小論文題目，幫我規劃「一、前言」的寫作重點，包含研究背景、研究動機與具體研究目的：' }
+          { label: '🎯 幫我縮小成具體小論文題目', text: '請幫我把以下研究方向縮小成符合中學生網站規格的具體小論文題目，並拆解 3 個研究子問題，同時推薦我去哪座知識島找背景資料：' },
+          { label: '🧭 推薦該先去哪座知識島找入門書', text: '針對我的題目，我在 Big6 步驟 1 應該先去知識群島的哪一座島找入門專書或百科背景資料？題目是：' }
         ]
       },
       2: {
-        num: 2,
-        title: '2. 資訊搜尋策略（Information Seeking Strategies）',
         short: '搜尋策略',
-        desc: '決定需要哪些類型的資料（學術期刊、博碩士論文、官方統計或新聞），並設計中英文關鍵字與布林邏輯組合。',
+        title: '2. 資訊搜尋策略（Information Seeking Strategies）',
+        desc: '決定需要哪幾種資料來源（期刊、博碩士論文、專書、新聞），並設計 AND / OR 檢索關鍵字。',
         quickPrompts: [
-          { label: '🗺️ 推薦該去哪座資源島嶼？', text: '針對我的研究題目，請告訴我最適合前往網頁中的哪幾座「資源島嶼」（國圖數位、公圖雲端、實體館藏），並說明各自要找什麼類型的資料：' },
-          { label: '🔍 生成布林邏輯檢索關鍵字', text: '請針對我的題目，拆解出核心概念、同義詞與英文關鍵字，並幫我組合成 3 組可以直接貼進「臺灣博碩士論文系統」或「華藝」的布林邏輯（AND / OR / NOT）檢索式：' }
+          { label: '🔑 設計 AND / OR 資料庫檢索關鍵字', text: '請幫我為以下小論文題目設計 3 組中英文檢索關鍵字（含布林邏輯 AND / OR），並說明該去國圖或公圖哪個資料庫搜尋：' },
+          { label: '📚 列出必備的 4 種數位與實體資料組合', text: '請告訴我這個研究題目應該搭配哪些「數位資源」與「實體館藏」才能讓文獻探討更完整：' }
         ]
       },
       3: {
-        num: 3,
-        title: '3. 取得資訊（Location and Access）',
         short: '取得資訊',
-        desc: '實際操作資料庫篩選條件，或利用中文圖書分類號（索書號）、跨館通閱與館際互借找到文獻全文。',
+        title: '3. 尋找與取得資訊（Location and Access）',
+        desc: '實際操作國圖、國資圖或縣市公共圖書館資料庫，篩選近 5 年有全文的可靠文獻與實體書目。',
         quickPrompts: [
-          { label: '💻 資料庫篩選與找全文步驟', text: '我在「臺灣期刊論文索引」或「華藝線上圖書館」搜尋我的題目時資料太多，請教我如何設定篩選條件（年份、學門、全文限制）以及如何免費取得 PDF 全文：' },
-          { label: '📚 實體圖書館索書號與找書指引', text: '如果我想去國家圖書館或公共圖書館找實體專書，針對我的題目應該查詢哪一類「中文圖書分類號」？現場找書有什麼技巧？' }
+          { label: '🛠️ 教我免費取得付費學術期刊全文 PDF', text: '請一步步教我如何利用高中生身分與公共圖書館借閱證，免費取得這個題目的學術期刊 PDF 全文：' },
+          { label: '📖 學校沒有這類專書，怎麼用館際互借？', text: '如果學校圖書館找不到相關實體專書，請教我如何運用「實體館藏大陸」的 NBINet 與國圖服務取得資料，題目是：' }
         ]
       },
       4: {
-        num: 4,
-        title: '4. 運用資訊（Use of Information）',
         short: '運用資訊',
-        desc: '快速閱讀文獻「摘要、研究方法與結論」，摘錄重點筆記、區分客觀事實與作者觀點，並練習用自己的話改寫。',
+        title: '4. 運用資訊（Use of Information）',
+        desc: '快速閱讀摘要、研究方法與結論，用「自己的話」摘要重點並記錄頁碼與出處，避免抄襲。',
         quickPrompts: [
-          { label: '📖 教我如何拆解論文摘要與做筆記', text: '請給我一份「小論文文獻閱讀筆記表格」範例，教我面對一篇 20 頁的博碩士論文或期刊時，應該優先看哪幾個段落、如何摘錄重點才不會迷失？' },
-          { label: '✍️ 示範「改寫（Paraphrasing）」防抄襲', text: '請說明高中生在撰寫「文獻探討」時，如何把多篇文獻的觀點歸納整合，並用自己的話改寫（Paraphrasing），避免直接複製貼上造成抄襲？' }
+          { label: '📝 給我一張「文獻摘要筆記卡」模板', text: '請提供我一份閱讀期刊論文時可直接套用的「摘要筆記卡」欄位模板，並提醒我記錄哪些引註資訊，題目是：' },
+          { label: '🔄 示範如何合法改寫（Paraphrase）避免抄襲', text: '請說明高中生在寫「二、文獻探討」時，如何把兩篇不同學者的觀點整合成自己的話並正確標註作者年份，題目是：' }
         ]
       },
       5: {
-        num: 5,
-        title: '5. 綜合資訊（Synthesis）',
         short: '綜合資訊',
-        desc: '將蒐集到的文獻與研究數據組織起來，建立符合中學生網站規範的小論文六大段落大綱與標準引註格式。',
+        title: '5. 綜合資訊（Synthesis）',
+        desc: '將蒐集到的文獻與數據組織成中學生網站五大架構（前言、文獻探討、研究方法與分析、結論、引註）。',
         quickPrompts: [
-          { label: '🏗️ 生成小論文完整六段式大綱', text: '請依據中學生網站小論文規範（前言、文獻探討、研究方法、研究分析與結果、研究結論與建議、引註資料），為我的題目規劃一份詳細的寫作大綱：' },
-          { label: '📑 檢查與生成標準引註格式範例', text: '請提供中學生網站小論文規定的「引註資料」格式範例（包含圖書、期刊論文、碩士論文、報紙與網站資料各一則），提醒我最常扣分的標點符號細節：' }
+          { label: '🏗️ 規劃中學生網站小論文五段式大綱', text: '請依照中學生網站小論文比賽標準架構（前言、文獻探討、研究方法與分析、結論與建議、引註資料），為我規劃章節大綱：' },
+          { label: '📑 檢查「伍、引註資料」APA 格式寫法', text: '請列出「圖書、期刊論文、碩士論文、報紙、網站資料」在中學生網站小論文中的標準引註格式範例！' }
         ]
       },
       6: {
-        num: 6,
-        title: '6. 評鑑（Evaluation）',
         short: '評鑑檢核',
-        desc: '使用 CRAAP 原則檢驗資料來源的權威性與時效性，並對照評審標準檢查題目、方法與結論是否前後呼應。',
+        title: '6. 評鑑與檢核（Evaluation）',
+        desc: '在正式投稿前，從「研究邏輯、文獻權威性、引註一致性、AI 倫理規範」進行最終自我檢核。',
         quickPrompts: [
-          { label: '🛡️ 用 CRAAP 原則檢驗我的資料來源', text: '請教我如何使用資訊素養的「CRAAP 五大指標（時效性、相關性、權威性、準確性、目的性）」來檢驗我找到的網路文章或報導適不適合放進小論文？' },
-          { label: '✅ 交稿前小論文評審自我檢核表', text: '請扮演「全國高中小論文比賽評審老師」，針對我的研究題目，列出 6 個交稿前必查的自我檢核項目（包含架構連貫性、AI 查證與格式規範）：' }
+          { label: '✅ 給我投稿前的「評審自我檢核表」', text: '請給我一份投稿中學生網站前的最終品質與格式自我檢核清單（含常見退件地雷檢查），題目是：' },
+          { label: '🛡️ 檢核資料來源是否符合學術倫理', text: '請幫我檢查小論文中最常被扣分的資料來源問題（例如維基百科、AI 生成內容、網址缺漏）該如何修正：' }
         ]
       }
     };
 
     // =========================================================================
-    // 3. STATE MANAGEMENT
+    // 3. STATE & RENDERING HELPERS
     // =========================================================================
     let currentFilter = 'all';
-    let isListView = false;
-    let activeIslandId = null;
+    let currentView = 'map';
+    let currentIslandId = null;
     let currentBig6Step = 1;
     let chatHistory = [];
-    let isGenerating = false;
 
-    // =========================================================================
-    // 4. UI INTERACTION HANDLERS (Map, Filter, Drawer, List View)
-    // =========================================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(msg) {
       const box = document.getElementById('toast-box');
       const text = document.getElementById('toast-message');
+      if (!box || !text) return;
       text.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
@@ -1526,371 +1317,555 @@
       }, 3200);
     }
 
-    function setFilter(filterKey) {
-      currentFilter = filterKey;
-
-      // Update filter button styles
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.filter === filterKey) {
-          btn.className = 'filter-btn active px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition';
-        } else {
-          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
-        }
-      });
-
-      // Highlight or dim islands on the SVG map based on filter match
-      Object.keys(ISLAND_DATA).forEach(islandId => {
-        const island = ISLAND_DATA[islandId];
-        const hasMatch = island.resources.some(r => matchesFilter(r, filterKey));
-        const svgGroup = document.getElementById(`island-${islandId}`);
-        if (svgGroup) {
-          if (hasMatch) {
-            svgGroup.classList.remove('island-dimmed');
-          } else {
-            svgGroup.classList.add('island-dimmed');
-          }
-        }
-      });
-
-      // Re-render list view if active, or drawer if open
-      if (isListView) {
-        renderListView();
-      }
-      if (activeIslandId) {
-        renderIslandDrawer(activeIslandId);
-      }
-
-      const filterLabels = {
-        all: '全部圖書館資源',
-        digital: '數位線上資源',
-        physical: '實體館藏與現場服務',
-        ncl: '國家圖書館資源',
-        public: '公共圖書館資源'
+    function renderResourceCardHTML(res, themeColor = 'indigo', isHighlighted = false) {
+      const badgeStyles = {
+        indigo: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        sky: 'bg-sky-100 text-sky-800 border-sky-200',
+        emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        amber: 'bg-amber-100 text-amber-800 border-amber-200'
       };
-      showToast(`已切換篩選：${filterLabels[filterKey]}`);
-
-      if (window.BackendDB) {
-        window.BackendDB.logSearchAction('篩選資源', filterLabels[filterKey], `切換篩選條件為：${filterKey}`);
-      }
-    }
-
-    function renderResourceCardHTML(res, themeColor) {
-      const formatBadgeClass = res.format === 'digital'
-        ? 'bg-sky-100 text-sky-800 border-sky-200'
-        : 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      const formatIcon = res.format === 'digital' ? 'fa-laptop' : 'fa-book';
-
-      const orgBadgeClass = res.orgType === 'ncl'
-        ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
-        : 'bg-teal-100 text-teal-800 border-teal-200';
-
-      const stagesHTML = res.stages.map(st =>
-        `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-          <i class="fa-solid fa-flag text-[9px] mr-1 text-amber-500"></i>${st}
-        </span>`
-      ).join('');
+      const tagClass = badgeStyles[themeColor] || badgeStyles.indigo;
+      const formatIcon = res.format === 'physical'
+        ? '<i class="fa-solid fa-book-open text-emerald-600 mr-1"></i>'
+        : '<i class="fa-solid fa-laptop-code text-sky-600 mr-1"></i>';
+      const highlightClass = isHighlighted ? 'resource-highlight-card' : '';
 
       return `
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:shadow-md transition">
+        <article data-resource-title="${escapeHTML(res.title)}" class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-slate-200 shadow-2xs transition ${highlightClass}">
           <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
             <div>
-              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${orgBadgeClass}">
-                  ${res.org}
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${tagClass}">
+                  ${escapeHTML(res.org)}
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${formatBadgeClass}">
-                  <i class="fa-solid ${formatIcon} mr-1"></i>${res.formatLabel}
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  ${formatIcon}${escapeHTML(res.formatLabel)}
                 </span>
               </div>
-              <h3 class="text-base sm:text-lg font-black text-slate-900">${res.title}</h3>
+              <h3 class="text-base sm:text-lg font-black text-slate-900">${escapeHTML(res.title)}</h3>
             </div>
-            <a href="${res.url}" target="_blank" rel="noopener noreferrer" onclick="recordExternalResourceClick('${res.title.replace(/'/g, "\\'")}', '${res.org.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-2xs">
-              <span>前往官方資源</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-
-          <!-- Applicable Stages -->
-          <div class="flex flex-wrap items-center gap-1.5 mb-3">
-            <span class="text-[11px] font-bold text-slate-400">適用階段：</span>
-            ${stagesHTML}
           </div>
 
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
-            ${res.summary}
+            ${escapeHTML(res.summary)}
           </p>
 
-          <!-- Practical Search Tip Box -->
-          <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-3 mb-2.5">
-            <div class="text-xs font-bold text-slate-800 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-plus text-indigo-600"></i>
-              <span>高中生實用檢索與使用技巧：</span>
+          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3 mb-3">
+            <div class="text-xs font-black text-amber-900 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i>
+              <span>高中生實戰檢索秘訣</span>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">${res.searchTip}</p>
+            <p class="text-xs text-amber-950/90 leading-relaxed">${escapeHTML(res.searchTip)}</p>
           </div>
 
-          <!-- Official Link Note -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
-            <span><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>${res.urlNote}</span>
-            <button onclick="askAIForResource('${res.title.replace(/'/g, "\\'")}')" class="text-indigo-600 hover:text-indigo-800 font-bold underline flex items-center gap-1">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>請 AI 生成此資料庫檢索指令
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-[11px] font-bold text-slate-400 mr-1">適用階段：</span>
+              ${(res.stages || []).map(st => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${escapeHTML(st)}</span>`).join('')}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="askAIForResource('${escapeHTML(res.title).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center gap-1">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>AI 示範關鍵字</span>
+              </button>
+              <a href="${escapeHTML(res.url)}" target="_blank" rel="noopener noreferrer" onclick="trackExternalLink('${escapeHTML(res.title).replace(/'/g, "\\'")}', '${escapeHTML(res.org).replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                <span>前往資源</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
           </div>
-        </div>
+          ${res.urlNote ? `<p class="text-[11px] text-slate-400 mt-2"><i class="fa-solid fa-circle-info mr-1"></i>${escapeHTML(res.urlNote)}</p>` : ''}
+        </article>
       `;
     }
 
-    function selectIsland(islandId) {
-      activeIslandId = islandId;
-
-      // Update SVG active glow
-      document.querySelectorAll('.island-group').forEach(g => g.classList.remove('active-island'));
-      const targetSvg = document.getElementById(`island-${islandId}`);
-      if (targetSvg) targetSvg.classList.add('active-island');
-
-      renderIslandDrawer(islandId);
-      document.getElementById('island-drawer').classList.remove('hidden');
-
-      const data = ISLAND_DATA[islandId];
-      if (data && window.BackendDB) {
-        window.BackendDB.logSearchAction('點擊資源島嶼', data.shortName, data.name);
+    // =========================================================================
+    // 4. ISLAND MAP, FILTER & DRAWER INTERACTIONS
+    // =========================================================================
+    function logMonitorEvent(payload) {
+      if (window.BackendMonitor && typeof window.BackendMonitor.recordEvent === 'function') {
+        const currentTopic = document.getElementById('research-topic-input')?.value.trim() || '未設定題目';
+        window.BackendMonitor.recordEvent({
+          big6Step: currentBig6Step,
+          topic: currentTopic,
+          ...payload
+        });
       }
     }
 
-    function recordExternalResourceClick(resourceTitle, orgName) {
-      if (window.BackendDB) {
-        window.BackendDB.logSearchAction('點擊外部館藏連結', resourceTitle, `所屬機構：${orgName}`);
-      }
+    function trackExternalLink(resTitle, orgName) {
+      const islName = currentIslandId && ISLAND_DATA[currentIslandId] ? ISLAND_DATA[currentIslandId].badge : orgName;
+      logMonitorEvent({
+        type: 'external_link',
+        islandName: islName,
+        userQuery: `前往外部館藏：${resTitle}`,
+        aiSummary: `點擊開啟 ${orgName} 官方資料庫連結`
+      });
     }
 
-    function handleTopicInputChange() {
-      const topic = document.getElementById('research-topic-input').value.trim();
-      if (topic && window.BackendDB) {
-        window.BackendDB.logSearchAction('設定研究主題', '小論文題目欄', `研究主題：${topic}`);
-      }
+    function selectIslandFromAI(islandId, resourceTitle) {
+      const islName = ISLAND_DATA[islandId] ? ISLAND_DATA[islandId].badge : islandId;
+      logMonitorEvent({
+        type: 'ai_resource_click',
+        islandName: islName,
+        userQuery: `點擊 AI 導航按鈕：${resourceTitle}`,
+        aiSummary: `從 Big6 AI 建議直接跳轉至「${islName}」檢視指定館藏`
+      });
+      selectIsland(islandId, resourceTitle, true);
     }
 
-    function handleStudentProfileChange() {
-      const name = document.getElementById('student-name-input').value.trim();
-      if (name) {
-        showToast(`已更新學生識別名稱：${name}`);
-      }
-    }
-
-    function closeDrawer() {
-      document.getElementById('island-drawer').classList.add('hidden');
-      document.querySelectorAll('.island-group').forEach(g => g.classList.remove('active-island'));
-      activeIslandId = null;
-    }
-
-    function renderListView() {
-      const container = document.getElementById('list-view-cards');
-      let html = '';
-
-      Object.values(ISLAND_DATA).forEach(island => {
-        const filtered = island.resources.filter(r => matchesFilter(r, currentFilter));
-        if (filtered.length > 0) {
-          html += `
-            <section class="space-y-3">
-              <div class="flex items-center gap-2 border-b-2 border-slate-200 pb-2">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-black text-white bg-gradient-to-r ${island.headerGradient}">
-                  ${island.shortName}
-                </span>
-                <h3 class="text-base font-black text-slate-800">${island.name}</h3>
-              </div>
-              <div class="grid grid-cols-1 gap-3">
-                ${filtered.map(res => renderResourceCardHTML(res, island.themeColor)).join('')}
-              </div>
-            </section>
-          `;
-        }
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-filter') === filterKey;
+        btn.classList.toggle('active', isTarget);
+        btn.classList.toggle('bg-white', isTarget);
+        btn.classList.toggle('text-sky-700', isTarget);
+        btn.classList.toggle('font-bold', isTarget);
+        btn.classList.toggle('shadow-sm', isTarget);
+        btn.classList.toggle('text-slate-600', !isTarget);
+        btn.classList.toggle('font-medium', !isTarget);
       });
 
-      container.innerHTML = html || `<div class="text-center py-12 text-slate-500">沒有符合目前篩選條件的資源。</div>`;
+      document.querySelectorAll('.island-group').forEach(group => {
+        const islId = group.getAttribute('data-island');
+        const islData = ISLAND_DATA[islId];
+        if (!islData) return;
+        const hasMatch = filterKey === 'all' || islData.resources.some(r => r.format === filterKey || r.orgType === filterKey);
+        group.classList.toggle('island-dimmed', !hasMatch);
+      });
+
+      if (currentView === 'list') {
+        renderListView();
+      }
+      if (currentIslandId) {
+        renderDrawerContent(currentIslandId);
+      }
+    }
+
+    function toggleViewMode() {
+      const mapView = document.getElementById('map-view');
+      const listView = document.getElementById('list-view');
+      const icon = document.getElementById('view-toggle-icon');
+      const text = document.getElementById('view-toggle-text');
+
+      if (currentView === 'map') {
+        currentView = 'list';
+        mapView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        icon.className = 'fa-solid fa-map';
+        text.textContent = '返回群島地圖';
+        renderListView();
+      } else {
+        currentView = 'map';
+        listView.classList.add('hidden');
+        mapView.classList.remove('hidden');
+        icon.className = 'fa-solid fa-list-ul';
+        text.textContent = '資源總覽清單';
+      }
     }
 
     function toggleAISidebar() {
       const sidebar = document.getElementById('ai-sidebar');
-      sidebar.classList.toggle('hidden');
-      if (!sidebar.classList.contains('hidden')) {
-        sidebar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      if (sidebar) sidebar.classList.toggle('hidden');
     }
 
-    // =========================================================================
-    // 5. BIG6 STEPPER & AI INTERACTION LOGIC (Gemini API Integration)
-    // =========================================================================
-    function selectBig6Step(stepNum) {
-      currentBig6Step = stepNum;
-      const stepData = BIG6_STEPS[stepNum];
+    function selectIsland(islandId, highlightResourceTitle = null, skipLog = false) {
+      const data = ISLAND_DATA[islandId];
+      if (!data) return;
+      currentIslandId = islandId;
 
-      // Update button active styles
-      document.querySelectorAll('.big6-step-btn').forEach(btn => {
-        const s = parseInt(btn.dataset.step, 10);
-        if (s === stepNum) {
-          btn.className = 'big6-step-btn active flex flex-col items-center p-1.5 rounded-xl bg-indigo-600 text-white shadow-sm transition';
-        } else {
-          btn.className = 'big6-step-btn flex flex-col items-center p-1.5 rounded-xl bg-white text-slate-600 hover:bg-indigo-50 border border-slate-200 transition';
-        }
+      if (!skipLog) {
+        logMonitorEvent({
+          type: 'island_visit',
+          islandName: data.badge,
+          userQuery: highlightResourceTitle ? `探索資源：${highlightResourceTitle}` : `點擊探索島嶼：${data.badge}`,
+          aiSummary: `瀏覽「${data.title}」（共 ${data.resources.length} 項館藏資源）`
+        });
+      }
+
+      if (currentView === 'list') {
+        toggleViewMode();
+      }
+
+      document.querySelectorAll('.island-group').forEach(g => {
+        g.classList.toggle('active-island', g.getAttribute('data-island') === islandId);
       });
 
-      document.getElementById('big6-step-badge').textContent = `步驟 ${stepNum} / 6`;
-      document.getElementById('step-guide-title').textContent = stepData.title;
-      document.getElementById('step-guide-desc').textContent = stepData.desc;
+      const drawer = document.getElementById('island-drawer');
+      const header = document.getElementById('drawer-header');
+      document.getElementById('drawer-badge').textContent = data.badge;
+      document.getElementById('drawer-subtag').textContent = data.subtag;
+      document.getElementById('drawer-title').textContent = data.title;
+      document.getElementById('drawer-desc').textContent = data.desc;
+      header.className = `px-5 py-4 text-white flex items-start justify-between gap-4 bg-gradient-to-r ${data.gradientClass}`;
 
-      // Render quick action buttons for this step
-      const actionsContainer = document.getElementById('step-quick-actions');
-      actionsContainer.innerHTML = stepData.quickPrompts.map(qp => `
-        <button onclick="triggerQuickPrompt('${qp.text.replace(/'/g, "\\'")}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold transition text-left">
-          ${qp.label}
-        </button>
-      `).join('');
+      renderDrawerContent(islandId, highlightResourceTitle);
+      drawer.classList.remove('hidden');
+
+      if (highlightResourceTitle) {
+        setTimeout(() => {
+          const cards = document.querySelectorAll('#drawer-content [data-resource-title]');
+          for (const card of cards) {
+            if (card.getAttribute('data-resource-title') === highlightResourceTitle) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              break;
+            }
+          }
+        }, 120);
+      }
     }
 
-    function applySampleTopic(topicText) {
-      const input = document.getElementById('research-topic-input');
-      input.value = topicText;
-      showToast(`已代入題目：「${topicText}」`);
+    function renderDrawerContent(islandId, highlightResourceTitle = null) {
+      const data = ISLAND_DATA[islandId];
+      const container = document.getElementById('drawer-content');
+      if (!data || !container) return;
 
-      if (window.BackendDB) {
-        window.BackendDB.logSearchAction('一鍵代入範例題目', 'Big6 導航面板', topicText);
+      const filtered = data.resources.filter(r =>
+        currentFilter === 'all' || r.format === currentFilter || r.orgType === currentFilter
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200">
+            <p class="text-sm font-bold text-slate-700">目前篩選條件下此島嶼無符合資源</p>
+            <button onclick="setFilter('all')" class="mt-3 px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">顯示全部資源</button>
+          </div>
+        `;
+        return;
       }
 
-      // Automatically trigger Step 1 guidance if chat hasn't started yet
-      const prompt = `我選擇的小論文範例題目是：「${topicText}」。請依據 Big6 步驟 1（定義問題），幫我分析這個題目的研究價值、建議縮小後的具體研究範圍，以及 3 個核心研究問題！`;
-      selectBig6Step(1);
-      sendMessageToGemini(prompt);
+      container.innerHTML = filtered
+        .map(res => renderResourceCardHTML(res, data.themeColor, res.title === highlightResourceTitle))
+        .join('');
     }
 
-    function triggerQuickPrompt(basePrompt) {
-      const topic = document.getElementById('research-topic-input').value.trim();
-      let fullPrompt = basePrompt;
-      if (topic) {
-        fullPrompt += `\n\n【我的研究題目】：${topic}`;
-      } else {
-        fullPrompt += `\n\n（註：我還沒決定具體題目，請先以一個高中生常見的生活或社會議題為例示範，並引導我填寫自己的題目！）`;
-      }
-      sendMessageToGemini(fullPrompt);
+    function renderListView() {
+      const container = document.getElementById('list-view-cards');
+      if (!container) return;
+
+      const sectionsHTML = Object.values(ISLAND_DATA).map(isl => {
+        const filtered = isl.resources.filter(r =>
+          currentFilter === 'all' || r.format === currentFilter || r.orgType === currentFilter
+        );
+        if (filtered.length === 0) return '';
+        return `
+          <section class="space-y-3">
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-2xs">
+              <div>
+                <span class="text-xs font-bold text-indigo-600">${isl.badge}</span>
+                <h3 class="text-base sm:text-lg font-black text-slate-900">${isl.title}</h3>
+              </div>
+              <button onclick="selectIsland('${isl.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                在地圖檢視島嶼
+              </button>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+              ${filtered.map(res => renderResourceCardHTML(res, isl.themeColor, false)).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      container.innerHTML = sectionsHTML || '<p class="text-center text-slate-500 py-8">找不到符合篩選條件的資源。</p>';
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('island-drawer');
+      if (drawer) drawer.classList.add('hidden');
+      currentIslandId = null;
+      document.querySelectorAll('.island-group').forEach(g => g.classList.remove('active-island'));
     }
 
     function askAIAboutCurrentIsland() {
-      if (!activeIslandId) return;
-      const island = ISLAND_DATA[activeIslandId];
-      const topic = document.getElementById('research-topic-input').value.trim();
+      if (!currentIslandId || !ISLAND_DATA[currentIslandId]) return;
+      const isl = ISLAND_DATA[currentIslandId];
+      const topic = document.getElementById('research-topic-input')?.value.trim() || '我的小論文主題';
       closeDrawer();
-
-      // Switch to Step 2 or 3 depending on island
-      if (activeIslandId === 'ethics-lighthouse') {
-        selectBig6Step(5);
-      } else {
-        selectBig6Step(2);
-      }
-
       const sidebar = document.getElementById('ai-sidebar');
-      sidebar.classList.remove('hidden');
-
-      const prompt = topic
-        ? `我正在探索【${island.name}】，我的小論文題目是：「${topic}」。請具體教我如何在這座島嶼提供的資料庫/服務中搜尋資料（包含推薦使用哪一個系統、檢索關鍵字組合與注意事項）！`
-        : `我正在探索【${island.name}】，但還沒決定具體小論文題目。請為我介紹這座島嶼最適合找什麼樣的資料，並舉一個台灣高中生小論文的實際搜尋範例！`;
-
-      sendMessageToGemini(prompt);
+      if (sidebar && sidebar.classList.contains('hidden')) {
+        sidebar.classList.remove('hidden');
+      }
+      sendMessageToAI(`我目前正在探索「${isl.title}」，我的研究題目是「${topic}」。請依 Big6 步驟 ${currentBig6Step}，教我如何運用這座島上的國圖與公共圖書館資源、推薦具體檢索關鍵字與探索步驟！`);
     }
 
     function askAIForResource(resourceTitle) {
-      const topic = document.getElementById('research-topic-input').value.trim();
+      const topic = document.getElementById('research-topic-input')?.value.trim() || '我的小論文主題';
       closeDrawer();
-      selectBig6Step(3);
-
       const sidebar = document.getElementById('ai-sidebar');
-      sidebar.classList.remove('hidden');
-
-      const prompt = topic
-        ? `我想使用「${resourceTitle}」來找小論文資料，我的題目是：「${topic}」。請給我具體的操作步驟、布林邏輯檢索關鍵字，以及取得全文的建議！`
-        : `我想學習如何使用「${resourceTitle}」來撰寫高中小論文，請教我它的核心功能、檢索技巧與注意事項！`;
-
-      sendMessageToGemini(prompt);
+      if (sidebar && sidebar.classList.contains('hidden')) {
+        sidebar.classList.remove('hidden');
+      }
+      sendMessageToAI(`請針對「${resourceTitle}」這個圖書館資源，結合我的小論文題目「${topic}」與 Big6 步驟 ${currentBig6Step}，示範具體的檢索關鍵字組合（含 AND/OR 布林邏輯）與篩選文獻技巧！`);
     }
 
-    function handleInputKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        handleChatSubmit(e);
+    // =========================================================================
+    // 5. BIG6 STEPPER & GEMINI AI ASSISTANT
+    // =========================================================================
+    function applySampleTopic(topicText) {
+      const topicInput = document.getElementById('research-topic-input');
+      if (topicInput) {
+        topicInput.value = topicText;
+      }
+      logMonitorEvent({
+        type: 'topic_set',
+        islandName: '研究主題設定',
+        userQuery: `代入範例題目：${topicText}`,
+        aiSummary: `設定研究題目並啟動 Big6 步驟 ${currentBig6Step} 引導`
+      });
+      showToast(`已代入研究題目：「${topicText}」`);
+      const stepInfo = BIG6_STEPS[currentBig6Step] || BIG6_STEPS[1];
+      sendMessageToAI(`我的小論文題目是：「${topicText}」。請依照 Big6 步驟 ${currentBig6Step}（${stepInfo.short}），引導我如何結合知識群島的國圖與公共圖書館資源進行探索！`);
+    }
+
+    function selectBig6Step(stepNum) {
+      currentBig6Step = stepNum;
+      const stepData = BIG6_STEPS[stepNum] || BIG6_STEPS[1];
+
+      const badge = document.getElementById('big6-step-badge');
+      if (badge) badge.textContent = `步驟 ${stepNum} / 6`;
+
+      document.querySelectorAll('.big6-step-btn').forEach(btn => {
+        const s = Number(btn.getAttribute('data-step'));
+        const isActive = s === stepNum;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('bg-indigo-600', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('border', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+      });
+
+      const titleEl = document.getElementById('step-guide-title');
+      const descEl = document.getElementById('step-guide-desc');
+      const actionsEl = document.getElementById('step-quick-actions');
+
+      if (titleEl) titleEl.textContent = stepData.title;
+      if (descEl) descEl.textContent = stepData.desc;
+
+      if (actionsEl && Array.isArray(stepData.quickPrompts)) {
+        actionsEl.innerHTML = stepData.quickPrompts.map((qp, idx) => `
+          <button type="button" onclick="triggerStepQuickPrompt(${stepNum}, ${idx})" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold transition text-left">
+            ${escapeHTML(qp.label)}
+          </button>
+        `).join('');
       }
     }
 
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text || isGenerating) return;
-
-      input.value = '';
-      sendMessageToGemini(text);
+    function triggerStepQuickPrompt(stepNum, promptIdx) {
+      const stepData = BIG6_STEPS[stepNum];
+      if (!stepData || !stepData.quickPrompts[promptIdx]) return;
+      const topic = document.getElementById('research-topic-input')?.value.trim();
+      const basePrompt = stepData.quickPrompts[promptIdx].text;
+      const fullPrompt = topic ? `${basePrompt}「${topic}」` : `${basePrompt}（我尚未決定具體題目，請先給我一個高中生適合的範例題目並示範）`;
+      sendMessageToAI(fullPrompt);
     }
 
-    function appendChatMessage(role, content, isLoading = false) {
-      const container = document.getElementById('chat-messages');
-      const wrapper = document.createElement('div');
+    function handleInputKeydown(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        handleChatSubmit(event);
+      }
+    }
 
+    function handleChatSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('chat-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendMessageToAI(text);
+    }
+
+    function appendChatMessage(role, content, recommendedLinks = []) {
+      const container = document.getElementById('chat-messages');
+      if (!container) return;
+
+      const wrapper = document.createElement('div');
       if (role === 'user') {
         wrapper.className = 'flex items-start justify-end gap-2';
         wrapper.innerHTML = `
-          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-3.5 py-2.5 shadow-2xs text-xs leading-relaxed max-w-[86%] whitespace-pre-wrap">${escapeHTML(content)}</div>
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-3.5 py-2.5 shadow-xs text-xs sm:text-sm max-w-[85%] leading-relaxed whitespace-pre-wrap">${escapeHTML(content)}</div>
         `;
       } else {
-        wrapper.className = 'flex items-start gap-2.5';
-        const innerContent = isLoading
-          ? `<div class="flex items-center gap-2 text-slate-500 py-1">
-               <i class="fa-solid fa-spinner fa-spin text-indigo-600"></i>
-               <span>Big6 AI 導師正在翻閱圖書館指南並思考中...</span>
-             </div>`
-          : `<div class="ai-markdown text-xs text-slate-700">${marked.parse(content)}</div>`;
+        const renderedMD = typeof marked !== 'undefined' ? marked.parse(content) : escapeHTML(content);
+        const navButtonsHTML = recommendedLinks.length > 0 ? `
+          <div class="mt-2.5 pt-2 border-t border-slate-100">
+            <div class="text-[10px] font-black text-amber-700 mb-1.5 flex items-center gap-1">
+              <i class="fa-solid fa-compass"></i>
+              <span>點擊直達 AI 推薦的知識島嶼資源：</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${recommendedLinks.map(link => `
+                <button type="button" onclick="selectIslandFromAI('${link.islandId}', '${escapeHTML(link.resourceTitle).replace(/'/g, "\\'")}')" class="text-[11px] px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition flex items-center gap-1 shadow-2xs text-left">
+                  <span>🏝️ ${escapeHTML(link.islandShort)}：${escapeHTML(link.resourceTitle)}</span>
+                  <i class="fa-solid fa-arrow-right text-[9px] shrink-0"></i>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
 
+        wrapper.className = 'flex items-start gap-2.5';
         wrapper.innerHTML = `
           <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
             <i class="fa-solid fa-robot"></i>
           </div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs max-w-[90%] overflow-x-auto">
-            ${innerContent}
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs text-slate-700 max-w-[92%]">
+            <div class="ai-markdown">${renderedMD}</div>
+            ${navButtonsHTML}
           </div>
         `;
       }
 
       container.appendChild(wrapper);
       container.scrollTop = container.scrollHeight;
-      return wrapper;
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, match => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[match]));
+    function detectRecommendedResources(aiText, stepNum) {
+      const matches = [];
+      const seen = new Set();
+
+      Object.values(ISLAND_DATA).forEach(isl => {
+        isl.resources.forEach(res => {
+          if (aiText.includes(res.title) && !seen.has(res.title)) {
+            seen.add(res.title);
+            matches.push({
+              islandId: isl.id,
+              islandShort: isl.badge,
+              resourceTitle: res.title
+            });
+          }
+        });
+      });
+
+      if (matches.length === 0) {
+        const defaultMap = {
+          1: [
+            { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '國立公共資訊圖書館（國資圖）電子書服務平台' },
+            { islandId: 'physical-lib', islandShort: '實體館藏大陸', resourceTitle: '縣市公共圖書館總館與高中圖書館閱覽服務' }
+          ],
+          2: [
+            { islandId: 'ncl-digital', islandShort: '數位典藏群島', resourceTitle: '臺灣期刊論文索引系統' },
+            { islandId: 'ncl-digital', islandShort: '數位典藏群島', resourceTitle: '臺灣博碩士論文知識加值系統' }
+          ],
+          3: [
+            { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '華藝線上圖書館（Airiti Library）公共圖書館授權版' },
+            { islandId: 'physical-lib', islandShort: '實體館藏大陸', resourceTitle: '全國圖書書目資訊網（NBINet）與館際互借' }
+          ],
+          4: [
+            { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '華藝線上圖書館（Airiti Library）公共圖書館授權版' },
+            { islandId: 'ethics-lighthouse', islandShort: '引用與倫理燈塔', resourceTitle: '學術倫理與生成式 AI 使用規範提醒' }
+          ],
+          5: [
+            { islandId: 'ethics-lighthouse', islandShort: '引用與倫理燈塔', resourceTitle: '中學生網站全國高級中等學校小論文寫作比賽引註與格式規範' },
+            { islandId: 'ethics-lighthouse', islandShort: '引用與倫理燈塔', resourceTitle: 'APA / MLA 引註資料格式撰寫指引' }
+          ],
+          6: [
+            { islandId: 'ethics-lighthouse', islandShort: '引用與倫理燈塔', resourceTitle: '中學生網站全國高級中等學校小論文寫作比賽引註與格式規範' }
+          ]
+        };
+        return defaultMap[stepNum] || defaultMap[1];
+      }
+
+      return matches.slice(0, 3);
     }
 
-    // Exponential Backoff Fetch Helper for Gemini API
-    async function fetchWithBackoff(url, options, maxRetries = 4) {
+    function generateStructuredFallbackReply(userMessage, topic, stepNum) {
+      const stepInfo = BIG6_STEPS[stepNum] || BIG6_STEPS[1];
+      const displayTopic = topic || '你的研究主題';
+
+      const stepGuides = {
+        1: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，高中小論文最忌諱題目範圍過大。建議縮小為「特定研究對象＋核心變項＋具體場域」，並拆解為 2～3 個研究子問題（例如：現況為何？影響因素有哪些？可行改善策略為何？）。
+
+### 【知識島嶼資源導航】
+- **雲端知識港 → 國立公共資訊圖書館（國資圖）電子書服務平台**：先借閱 1～2 本相關科普或社會議題入門電子書，快速掌握專業術語與背景脈絡。
+- **實體館藏大陸 → 縣市公共圖書館總館與高中圖書館閱覽服務**：利用實體主題書展翻閱專書目錄與前言，確認問題意識是否具有研究價值。
+
+### 【下一步行動任務】
+1. 確定最終小論文題目（建議控制在 20 字以內，包含副標題更佳）。
+2. 點擊下方「雲端知識港」按鈕，搜尋 2 個核心背景名詞整理成「一、前言」的研究動機。`,
+
+        2: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，我們要為圖書館資料庫設計精準的「布林邏輯（AND / OR）」檢索詞，避免用口語長句搜尋。
+
+### 【知識島嶼資源導航】
+- **數位典藏群島 → 臺灣期刊論文索引系統**：輸入核心關鍵字（例如：\`關鍵字A AND 關鍵字B\`），篩選近 5 年有「電子全文」的學術期刊。
+- **數位典藏群島 → 臺灣博碩士論文知識加值系統**：搜尋相關碩士論文，直接參考其「第一章 緒論」與「參考文獻」書單。
+
+### 【下一步行動任務】
+1. 列出 3 組同義詞與核心關鍵字。
+2. 點擊下方「數位典藏群島」按鈕開啟資料庫，記錄至少 5 篇最相關的文獻篇名與作者。`,
+
+        3: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。現在進入實際取得全文與資料的階段！若網路上只能看到摘要，別忘了善用「線上數位＋實體館藏」雙軌取得全文。
+
+### 【知識島嶼資源導航】
+- **雲端知識港 → 華藝線上圖書館（Airiti Library）公共圖書館授權版**：使用公共圖書館借閱證登入入口網，免費下載機構授權學術期刊 PDF。
+- **實體館藏大陸 → 全國圖書書目資訊網（NBINet）與館際互借**：若需要關鍵專書但學校沒有，透過公共圖書館跨館通閱或前往國家圖書館現場調閱。
+
+### 【下一步行動任務】
+1. 下載並存檔 3～5 篇核心 PDF 文獻（檔名建議命名為：\`年份_作者_篇名\`）。
+2. 確認資料來源涵蓋「期刊論文、專書、官方統計或新聞」等多元類型。`,
+
+        4: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。讀文獻時請採用「摘要 → 結論 → 研究方法與數據」的閱讀順序，並使用「摘要筆記卡」摘錄重點，嚴禁直接複製貼上！
+
+### 【知識島嶼資源導航】
+- **雲端知識港 → 華藝線上圖書館（Airiti Library）公共圖書館授權版**：比對不同學者的研究數據與正反觀點。
+- **引用與倫理燈塔 → 學術倫理與生成式 AI 使用規範提醒**：閱讀時同步記下頁碼與出處，並用自己的話改寫（Paraphrase）。
+
+### 【下一步行動任務】
+1. 為每篇文獻寫出 3 句話摘要與「對我題目的幫助」。
+2. 標註出支持或反對你研究假設的關鍵數據。`,
+
+        5: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。現在要將零散筆記整合成中學生網站小論文標準架構：**一、前言 → 二、文獻探討 → 三、研究方法與分析 → 四、結論與建議**，最後附上 **伍、引註資料**。
+
+### 【知識島嶼資源導航】
+- **引用與倫理燈塔 → 中學生網站全國高級中等學校小論文寫作比賽引註與格式規範**：核對版面邊界、字體大小（新細明體 12 級字）、頁數限制（4～10 頁）與引註排序。
+- **引用與倫理燈塔 → APA / MLA 引註資料格式撰寫指引**：確認每一筆文獻的作者、年份、篇名、刊名/網址與擷取日期皆完整無誤。
+
+### 【下一步行動任務】
+1. 檢查「二、文獻探討」是否做到「依主題分類綜述」，而非單純把每篇摘要流水帳排在一起。
+2. 逐一核對內文引用與文末「伍、引註資料」是否完全一致。`,
+
+        6: `### 【Big6 階段診斷與思考引導】
+目前處於 **${stepInfo.title}**。在正式投稿中學生網站前，請用評審視角進行最終品質與學術誠信把關！
+
+### 【知識島嶼資源導航】
+- **引用與倫理燈塔 → 中學生網站全國高級中等學校小論文寫作比賽引註與格式規範**：逐項檢核是否誤用維基百科或內容農場、圖表是否標明資料來源。
+
+### 【下一步行動任務】
+1. 檢查「結論」是否明確回答了「前言」提出的研究問題。
+2. 轉存 PDF 前再次檢查頁碼與引註格式標點符號。`
+      };
+
+      return stepGuides[stepNum] || stepGuides[1];
+    }
+
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(url, options);
-          if (response.ok) {
-            return await response.json();
-          }
-          if (response.status === 429 || response.status >= 500) {
-            if (attempt === maxRetries) throw new Error(`HTTP ${response.status}`);
-          } else {
-            const errData = await response.json().catch(() => ({}));
-            throw new Error(errData?.error?.message || `HTTP ${response.status}`);
-          }
-        } catch (err) {
-          if (attempt === maxRetries) throw err;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (response.ok) {
+          return await response.json();
         }
-        await new Promise(resolve => setTimeout(resolve, delay));
-        delay *= 2;
+        if (response.status === 429 && attempt < maxRetries) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+          continue;
+        }
+        throw new Error(`HTTP ${response.status}`);
       }
     }
 
@@ -1916,7 +1891,7 @@
       } else {
         input.value = '';
         clearBtn.classList.add('hidden');
-        status.textContent = '尚未設定 key，AI 問答暫時無法使用。';
+        status.textContent = '尚未設定 key，將以離線導航回覆。';
       }
     }
 
@@ -1935,374 +1910,302 @@
       showToast('已清除這台裝置上儲存的 API key');
     }
 
-    async function sendMessageToGemini(userText) {
-      if (isGenerating) return;
-
-      if (!getGeminiApiKey()) {
-        appendChatMessage('model',
-          '🔑 **還差一步就能啟用 AI 問答**\n\n請在下方輸入框上方貼上你自己的 **Gemini API key** 並按「儲存」，之後再問我一次就可以囉！\n\nKey 只會保存在你這台裝置的瀏覽器裡，不會上傳到本站。還沒有 key 的話，可以到 [Google AI Studio](https://aistudio.google.com/apikey) 免費申請。\n\n在那之前，你依然可以點擊左側地圖上的四座「圖書館資源島嶼」，查看完整的檢索攻略與官方連結喔！');
-        const keyInput = document.getElementById('gemini-api-key-input');
-        if (keyInput) keyInput.focus();
-        return;
-      }
-
-      isGenerating = true;
-
+    async function sendMessageToAI(userMessage) {
       const submitBtn = document.getElementById('chat-submit-btn');
-      submitBtn.disabled = true;
+      const topic = document.getElementById('research-topic-input')?.value.trim() || '';
+      const stepInfo = BIG6_STEPS[currentBig6Step] || BIG6_STEPS[1];
 
-      appendChatMessage('user', userText);
-      const loadingBubble = appendChatMessage('model', '', true);
+      appendChatMessage('user', userMessage);
+      if (submitBtn) submitBtn.disabled = true;
 
-      const currentTopic = document.getElementById('research-topic-input').value.trim();
-      const stepInfo = BIG6_STEPS[currentBig6Step];
-
-      const systemInstruction = `
-你是一位專門指導台灣高中生撰寫「全國高級中等學校小論文寫作比賽」的親切圖書館資訊素養導師，精通 **Big6 資訊素養六大步驟** 與台灣 **國家圖書館（國圖）**、**公共圖書館（如國立公共資訊圖書館國資圖、臺北市立圖書館等）** 的實體與數位資源。
-
-【當前互動狀態】
-- 學生目前所在的 Big6 步驟：${stepInfo.title}（${stepInfo.desc}）
-- 學生設定的研究題目：${currentTopic || '尚未填寫（可視對話引導學生設定）'}
-
-【你的四大資源島嶼知識庫（請在適當時機引導學生對應前往）】
-1. 【數位典藏群島（國家圖書館數位資源）】：臺灣博碩士論文知識加值系統（查前人研究與研究方法）、臺灣期刊論文索引系統（專家期刊）、臺灣記憶 Taiwan Memory / 臺灣華文電子書庫（歷史老照片與地方志）、政府公報資訊網。
-2. 【雲端知識港（公共圖書館數位資源）】：國資圖「數位資源入口網」（免費申請數位借閱證即可遠端使用「華藝線上圖書館 Airiti Library」下載學術論文全文！）、HyRead / 台灣雲端書庫、聯合知識庫/知識贏家新聞資料庫。
-3. 【實體館藏大陸（國圖與公共圖書館現場服務）】：國家圖書館中山南路總館（年滿16歲或持學校證明可辦證入館閱覽、不外借）、公共圖書館跨館通閱、全國圖書書目資訊網（NBINet）、NDDS 館際互借、圖書館參考諮詢與討論室預約。
-4. 【引用與學術倫理燈塔（寫作規範）】：中學生網站小論文六大架構（一、前言；二、文獻探討；三、研究方法；四、研究分析與結果；五、研究結論與建議；六、引註資料，含封面 4~10 頁）、APA 引註格式、防抄襲改寫原則，以及提醒不可讓 AI 虛構不存在的文獻。
-
-【回覆風格與要求】
-- 使用繁體中文，語氣溫暖、鼓勵、條理分明，善用條列式、粗體與表情符號讓高中生容易閱讀。
-- 緊扣學生目前所在的 Big6 步驟給予具體可執行的建議，並在結尾主動提示「下一步可以試試看什麼」。
-- 嚴格遵守學術倫理：絕對不可捏造假的論文題目或假作者，若舉例請明確標示為「模擬格式範例」。
-      `.trim();
-
-      // Maintain recent conversation context (up to 8 turns)
-      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
-      if (chatHistory.length > 10) {
-        chatHistory = chatHistory.slice(-10);
+      // Typing indicator
+      const container = document.getElementById('chat-messages');
+      const loadingEl = document.createElement('div');
+      loadingEl.id = 'ai-typing-indicator';
+      loadingEl.className = 'flex items-start gap-2.5';
+      loadingEl.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-3.5 py-2.5 text-xs text-slate-500 flex items-center gap-2">
+          <i class="fa-solid fa-spinner fa-spin text-indigo-600"></i>
+          <span>Big6 AI 導師正在為你對應知識群島資源...</span>
+        </div>
+      `;
+      if (container) {
+        container.appendChild(loadingEl);
+        container.scrollTop = container.scrollHeight;
       }
 
-      const apiKey = getGeminiApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const payload = {
-        contents: chatHistory,
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        }
-      };
+      let aiReply = '';
+      const apiKey = getGeminiApiKey(); // Visitor-supplied key from localStorage
 
       try {
-        const result = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        const systemPrompt = `你是台灣高中生小論文比賽（中學生網站）的「Big6 資訊素養與圖書館資源導航 AI 導師」。
+你的回覆必須嚴格遵循以下規則：
+1. 依循使用者目前所在的 Big6 步驟（目前為：步驟 ${currentBig6Step} - ${stepInfo.title}）進行引導。
+2. 每次回覆必須固定包含三個清晰的 Markdown 標題區塊：
+   - ### 【Big6 階段診斷與思考引導】
+   - ### 【知識島嶼資源導航】（必須明確點名網頁中的四大島嶼與具體館藏名稱，例如：「數位典藏群島」的「臺灣博碩士論文知識加值系統」、「臺灣期刊論文索引系統」、「臺灣記憶 Taiwan Memory & 數位典藏系統」；「雲端知識港」的「國立公共資訊圖書館（國資圖）電子書服務平台」、「華藝線上圖書館（Airiti Library）公共圖書館授權版」、「知識贏家 / 聯合知識庫（報紙全文資料庫）」；「實體館藏大陸」的「全國圖書書目資訊網（NBINet）與館際互借」、「國家圖書館現場閱覽與參考諮詢服務」、「縣市公共圖書館總館與高中圖書館閱覽服務」；「引用與倫理燈塔」的「中學生網站全國高級中等學校小論文寫作比賽引註與格式規範」、「APA / MLA 引註資料格式撰寫指引」、「學術倫理與生成式 AI 使用規範提醒」）
+   - ### 【下一步行動任務】
+3. 針對學生的題目提供具體檢索關鍵字（含 AND / OR 布林邏輯）或實際操作建議，語氣親切鼓勵自主思考，嚴禁代寫整段小論文或虛構假文獻。`;
 
-        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text
-          || '抱歉，我剛剛連線海象不太穩定，請再試一次或換個方式問我！';
+        const payload = {
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [
+            ...chatHistory.slice(-6),
+            {
+              role: 'user',
+              parts: [{ text: `【目前研究題目】：${topic || '尚未設定'}\n【目前 Big6 步驟】：步驟 ${currentBig6Step}（${stepInfo.short}）\n【學生提問】：${userMessage}` }]
+            }
+          ]
+        };
 
-        loadingBubble.remove();
-        appendChatMessage('model', replyText);
-        chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
-
-        // Detect which island(s) AI recommended for analytics
-        const detectedIslands = [];
-        if (replyText.includes('數位典藏群島') || replyText.includes('博碩士論文') || replyText.includes('期刊論文索引')) detectedIslands.push('數位典藏群島');
-        if (replyText.includes('雲端知識港') || replyText.includes('國資圖') || replyText.includes('華藝') || replyText.includes('HyRead')) detectedIslands.push('雲端知識港');
-        if (replyText.includes('實體館藏大陸') || replyText.includes('通閱') || replyText.includes('館際互借')) detectedIslands.push('實體館藏大陸');
-        if (replyText.includes('引用與學術倫理燈塔') || replyText.includes('中學生網站') || replyText.includes('APA')) detectedIslands.push('引用與學術倫理燈塔');
-
-        if (window.BackendDB) {
-          window.BackendDB.logChatInteraction(userText, replyText, detectedIslands.join('、') || '綜合引導');
+        if (!apiKey) {
+          showToast('尚未設定 Gemini API key，先以離線導航回覆');
+          throw new Error('NO_API_KEY');
         }
-      } catch (error) {
-        loadingBubble.remove();
-        appendChatMessage(
-          'model',
-          `⚠️ **連線暫時中斷**：目前無法連接到 Gemini AI 服務（${error.message}）。${/api.?key|permission|403|400/i.test(error.message) ? '\n\n看起來可能是 API key 有問題，請確認下方儲存的 key 是否正確、是否已啟用 Gemini API，修正後再試一次。' : ''}\n\n不過別擔心！你依然可以點擊左側地圖上的四座「圖書館資源島嶼」，查看完整的國圖與公共圖書館檢索攻略與官方連結喔！`
-        );
-      } finally {
-        isGenerating = false;
-        submitBtn.disabled = false;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
+        aiReply = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!aiReply) throw new Error('Empty AI response');
+      } catch (err) {
+        aiReply = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
       }
+
+      const typingEl = document.getElementById('ai-typing-indicator');
+      if (typingEl) typingEl.remove();
+
+      const recommendedLinks = detectRecommendedResources(aiReply, currentBig6Step);
+      appendChatMessage('model', aiReply, recommendedLinks);
+
+      logMonitorEvent({
+        type: 'ai_chat',
+        islandName: recommendedLinks.map(r => r.islandShort).join('、') || '全群島綜合導航',
+        userQuery: userMessage,
+        aiSummary: aiReply.replace(/[#*`]/g, '').replace(/\s+/g, ' ').slice(0, 140) + '...'
+      });
+
+      chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+      chatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
+
+      if (submitBtn) submitBtn.disabled = false;
     }
 
     // =========================================================================
-    // 6. BACKEND ANALYTICS & LOGS MODAL CONTROLLER
+    // 6. BACKEND MONITOR DASHBOARD & CSV / JSON EXPORT
     // =========================================================================
-    let activeBackendTab = 'chats';
-
     function openBackendModal() {
-      document.getElementById('backend-modal').classList.remove('hidden');
-      updateBackendKPIsAndTables();
+      const modal = document.getElementById('backend-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        refreshBackendUI();
+      }
     }
 
     function closeBackendModal() {
-      document.getElementById('backend-modal').classList.add('hidden');
+      const modal = document.getElementById('backend-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
-    function switchBackendTab(tabName) {
-      activeBackendTab = tabName;
-      const chatBtn = document.getElementById('tab-btn-chats');
-      const searchBtn = document.getElementById('tab-btn-searches');
-      const chatPanel = document.getElementById('backend-panel-chats');
-      const searchPanel = document.getElementById('backend-panel-searches');
+    function refreshBackendUI() {
+      const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+      const badge = document.getElementById('backend-log-badge');
+      if (badge) badge.textContent = logs.length;
 
-      if (tabName === 'chats') {
-        chatBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-white text-indigo-700 shadow-xs transition flex items-center gap-1.5';
-        searchBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
-        chatPanel.classList.remove('hidden');
-        searchPanel.classList.add('hidden');
-      } else {
-        searchBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-white text-indigo-700 shadow-xs transition flex items-center gap-1.5';
-        chatBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
-        searchPanel.classList.remove('hidden');
-        chatPanel.classList.add('hidden');
-      }
-    }
+      const totalEl = document.getElementById('kpi-total-events');
+      const aiChatsEl = document.getElementById('kpi-ai-chats');
+      const topIslEl = document.getElementById('kpi-top-island');
+      const topIslCountEl = document.getElementById('kpi-top-island-count');
+      const topStepEl = document.getElementById('kpi-top-step');
+      const topStepCountEl = document.getElementById('kpi-top-step-count');
 
-    window.updateBackendKPIsAndTables = function() {
-      if (!window.BackendDB) return;
-      const searchLogs = window.BackendDB.searchLogs || [];
-      const chatLogs = window.BackendDB.chatLogs || [];
+      if (totalEl) totalEl.textContent = logs.length;
+      const aiLogs = logs.filter(l => l.type === 'ai_chat');
+      if (aiChatsEl) aiChatsEl.textContent = aiLogs.length;
 
-      const totalEvents = searchLogs.length + chatLogs.length;
-      const badgeEl = document.getElementById('total-logs-badge');
-      if (badgeEl) badgeEl.textContent = totalEvents;
-
-      const kpiSearchEl = document.getElementById('kpi-total-searches');
-      const kpiChatEl = document.getElementById('kpi-total-chats');
-      if (kpiSearchEl) kpiSearchEl.textContent = searchLogs.length;
-      if (kpiChatEl) kpiChatEl.textContent = chatLogs.length;
-
-      document.getElementById('tab-count-chats').textContent = chatLogs.length;
-      document.getElementById('tab-count-searches').textContent = searchLogs.length;
-
-      // Calculate Most Popular Island
+      // Calculate most visited island
       const islandCounts = {};
-      searchLogs.forEach(log => {
-        if (log.actionType === '點擊資源島嶼' && log.targetResource) {
-          islandCounts[log.targetResource] = (islandCounts[log.targetResource] || 0) + 1;
+      logs.forEach(l => {
+        if (l.islandName && l.islandName !== '-' && l.islandName !== '研究主題設定') {
+          islandCounts[l.islandName] = (islandCounts[l.islandName] || 0) + 1;
         }
       });
-      let topIsland = '尚無紀錄';
-      let maxIslandCount = 0;
-      Object.entries(islandCounts).forEach(([name, count]) => {
-        if (count > maxIslandCount) {
-          maxIslandCount = count;
-          topIsland = `${name} (${count}次)`;
+      const sortedIslands = Object.entries(islandCounts).sort((a, b) => b[1] - a[1]);
+      if (topIslEl && topIslCountEl) {
+        if (sortedIslands.length > 0) {
+          topIslEl.textContent = sortedIslands[0][0];
+          topIslCountEl.textContent = `累計互動 ${sortedIslands[0][1]} 次`;
+        } else {
+          topIslEl.textContent = '尚無探索紀錄';
+          topIslCountEl.textContent = '累計互動 0 次';
         }
-      });
-      document.getElementById('kpi-top-island').textContent = topIsland;
-
-      // Calculate Most Used Big6 Step
-      const stepCounts = {};
-      chatLogs.forEach(log => {
-        if (log.big6Step) {
-          stepCounts[log.big6Step] = (stepCounts[log.big6Step] || 0) + 1;
-        }
-      });
-      let topStep = '尚無紀錄';
-      let maxStepCount = 0;
-      Object.entries(stepCounts).forEach(([stepNum, count]) => {
-        if (count > maxStepCount) {
-          maxStepCount = count;
-          const stepTitle = BIG6_STEPS[stepNum]?.short || `步驟 ${stepNum}`;
-          topStep = `步驟 ${stepNum}：${stepTitle} (${count}次)`;
-        }
-      });
-      document.getElementById('kpi-top-step').textContent = topStep;
-
-      renderBackendTables();
-    };
-
-    function renderBackendTables() {
-      if (!window.BackendDB) return;
-      const stepFilter = document.getElementById('backend-step-filter').value;
-      const keyword = document.getElementById('backend-keyword-filter').value.trim().toLowerCase();
-
-      // 1. Render Chat Logs
-      const filteredChats = (window.BackendDB.chatLogs || []).filter(item => {
-        const matchStep = stepFilter === 'all' || String(item.big6Step) === stepFilter;
-        const matchKw = !keyword ||
-          (item.topic || '').toLowerCase().includes(keyword) ||
-          (item.userMessage || '').toLowerCase().includes(keyword) ||
-          (item.aiResponse || '').toLowerCase().includes(keyword) ||
-          (item.studentLabel || '').toLowerCase().includes(keyword);
-        return matchStep && matchKw;
-      });
-
-      const chatContainer = document.getElementById('backend-panel-chats');
-      if (filteredChats.length === 0) {
-        chatContainer.innerHTML = `
-          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500">
-            <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
-            <p class="text-sm font-bold text-slate-700">目前尚無符合條件的 AI 對話紀錄</p>
-            <p class="text-xs mt-1">在右側「Big6 AI 導師」進行提問後，所有的問答歷程都會自動彙整於此！</p>
-          </div>
-        `;
-      } else {
-        chatContainer.innerHTML = filteredChats.map(chat => {
-          const stepLabel = BIG6_STEPS[chat.big6Step]?.title || `步驟 ${chat.big6Step}`;
-          return `
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-800">
-                    ${escapeHTML(stepLabel)}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                    題目：${escapeHTML(chat.topic || '未設定')}
-                  </span>
-                  <span class="text-[11px] font-bold text-slate-600">
-                    <i class="fa-solid fa-user text-slate-400 mr-1"></i>${escapeHTML(chat.studentLabel || '訪客')}
-                  </span>
-                </div>
-                <span class="text-[11px] text-slate-400 font-mono">${escapeHTML(chat.formattedTime || '')}</span>
-              </div>
-
-              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-                <div class="text-[11px] font-black text-indigo-700 mb-0.5">學生提問：</div>
-                <div class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHTML(chat.userMessage || '')}</div>
-              </div>
-
-              <details class="group">
-                <summary class="cursor-pointer text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center justify-between select-none py-1">
-                  <span><i class="fa-solid fa-robot mr-1.5"></i>展開查看 AI 導師完整回覆（推薦島嶼：${escapeHTML(chat.recommendedIsland || '綜合引導')}）</span>
-                  <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition-transform"></i>
-                </summary>
-                <div class="mt-2 p-3 rounded-xl bg-emerald-50/40 border border-emerald-200/70 ai-markdown text-xs text-slate-700">
-                  ${marked.parse(chat.aiResponse || '')}
-                </div>
-              </details>
-            </div>
-          `;
-        }).join('');
       }
 
-      // 2. Render Search & Exploration Logs
-      const filteredSearches = (window.BackendDB.searchLogs || []).filter(item => {
-        const matchStep = stepFilter === 'all' || String(item.big6Step) === stepFilter;
-        const matchKw = !keyword ||
-          (item.targetResource || '').toLowerCase().includes(keyword) ||
-          (item.details || '').toLowerCase().includes(keyword) ||
-          (item.actionType || '').toLowerCase().includes(keyword) ||
-          (item.studentLabel || '').toLowerCase().includes(keyword);
-        return matchStep && matchKw;
+      // Calculate most active Big6 step
+      const stepCounts = {};
+      logs.forEach(l => {
+        const s = Number(l.big6Step || 1);
+        stepCounts[s] = (stepCounts[s] || 0) + 1;
+      });
+      const sortedSteps = Object.entries(stepCounts).sort((a, b) => b[1] - a[1]);
+      if (topStepEl && topStepCountEl) {
+        if (sortedSteps.length > 0) {
+          const topStepNum = Number(sortedSteps[0][0]);
+          const stepTitle = BIG6_STEPS[topStepNum] ? BIG6_STEPS[topStepNum].short : '定義問題';
+          topStepEl.textContent = `步驟 ${topStepNum}：${stepTitle}`;
+          topStepCountEl.textContent = `累計紀錄 ${sortedSteps[0][1]} 筆`;
+        } else {
+          topStepEl.textContent = '步驟 1：定義問題';
+          topStepCountEl.textContent = '尚無紀錄';
+        }
+      }
+
+      renderBackendLogsTable();
+    }
+
+    function renderBackendLogsTable() {
+      const tbody = document.getElementById('backend-logs-tbody');
+      if (!tbody) return;
+
+      const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+      const typeFilter = document.getElementById('log-type-filter')?.value || 'all';
+      const stepFilter = document.getElementById('log-step-filter')?.value || 'all';
+      const keyword = (document.getElementById('log-search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = logs.filter(item => {
+        if (typeFilter !== 'all' && item.type !== typeFilter) return false;
+        if (stepFilter !== 'all' && String(item.big6Step) !== stepFilter) return false;
+        if (keyword) {
+          const hay = `${item.topic} ${item.islandName} ${item.userQuery} ${item.aiSummary} ${item.userId}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
       });
 
-      const tbody = document.getElementById('backend-search-tbody');
-      if (filteredSearches.length === 0) {
+      if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-10 text-center text-slate-500">
-              目前尚無符合條件的探索與搜尋紀錄
+            <td colspan="5" class="py-10 text-center text-slate-400">
+              <i class="fa-solid fa-inbox text-2xl mb-2 block text-slate-300"></i>
+              目前尚無符合篩選條件的學習歷程紀錄（學生點擊島嶼或與 AI 對話後將即時顯示於此）
             </td>
           </tr>
         `;
-      } else {
-        tbody.innerHTML = filteredSearches.map(log => {
-          const actionColors = {
-            '點擊資源島嶼': 'bg-sky-100 text-sky-800',
-            '篩選資源': 'bg-purple-100 text-purple-800',
-            '點擊外部館藏連結': 'bg-emerald-100 text-emerald-800',
-            '設定研究主題': 'bg-amber-100 text-amber-800',
-            '一鍵代入範例題目': 'bg-orange-100 text-orange-800'
-          };
-          const badgeCls = actionColors[log.actionType] || 'bg-slate-100 text-slate-800';
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-2.5 px-3.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHTML(log.formattedTime || '')}</td>
-              <td class="py-2.5 px-3.5 font-bold text-slate-800 whitespace-nowrap">${escapeHTML(log.studentLabel || '')}</td>
-              <td class="py-2.5 px-3.5 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${escapeHTML(log.actionType || '')}</span>
-              </td>
-              <td class="py-2.5 px-3.5 font-bold text-indigo-900 whitespace-nowrap">${escapeHTML(log.targetResource || '')}</td>
-              <td class="py-2.5 px-3.5 text-slate-600 max-w-xs truncate" title="${escapeHTML(log.details || '')}">${escapeHTML(log.details || '-')}</td>
-              <td class="py-2.5 px-3.5 whitespace-nowrap">
-                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">步驟 ${log.big6Step || 1}</span>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    function exportLogsToCSV() {
-      if (!window.BackendDB) return;
-      const searchLogs = window.BackendDB.searchLogs || [];
-      const chatLogs = window.BackendDB.chatLogs || [];
-
-      if (searchLogs.length === 0 && chatLogs.length === 0) {
-        showToast('目前尚無紀錄可供匯出');
         return;
       }
 
-      const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
-      const rows = [
-        ['紀錄類別', '時間戳記', '學生/識別碼', 'Big6步驟', '研究題目', '行為類型/推薦島嶼', '目標資源/學生提問', '詳細內容/AI回覆']
-      ];
+      const typeBadges = {
+        ai_chat: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🤖 AI 對話問答</span>',
+        island_visit: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🏝️ 島嶼探索</span>',
+        ai_resource_click: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">🎯 AI 導航點擊</span>',
+        external_link: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">🔗 外部館藏</span>',
+        topic_set: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">📌 題目設定</span>'
+      };
 
-      chatLogs.forEach(c => {
-        rows.push([
-          'AI對話紀錄',
-          c.formattedTime,
-          c.studentLabel,
-          `步驟 ${c.big6Step}`,
-          c.topic,
-          c.recommendedIsland,
-          c.userMessage,
-          c.aiResponse
-        ]);
+      tbody.innerHTML = filtered.map(row => {
+        const stepObj = BIG6_STEPS[row.big6Step] || BIG6_STEPS[1];
+        return `
+          <tr class="hover:bg-slate-50 transition align-top">
+            <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">
+              <div>${escapeHTML(row.timeStr || '')}</div>
+              <div class="text-[10px] text-slate-400 font-mono truncate max-w-[125px]" title="${escapeHTML(row.userId || '')}">ID: ${escapeHTML((row.userId || '').slice(0, 10))}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              ${typeBadges[row.type] || '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">探索紀錄</span>'}
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">
+                步驟 ${row.big6Step}：${escapeHTML(stepObj.short)}
+              </span>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-800 line-clamp-1" title="${escapeHTML(row.topic || '')}">${escapeHTML(row.topic || '未設定題目')}</div>
+              <div class="text-[11px] text-indigo-600 font-medium mt-0.5">${escapeHTML(row.islandName || '-')}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900 mb-0.5">${escapeHTML(row.userQuery || '')}</div>
+              ${row.aiSummary ? `<div class="text-[11px] text-slate-500 line-clamp-2">${escapeHTML(row.aiSummary)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportLogsToCSV() {
+      const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+      if (logs.length === 0) {
+        showToast('目前尚無紀錄可匯出，請先探索島嶼或與 AI 對話！');
+        return;
+      }
+
+      const headers = ['時間', '匿名工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問或操作', 'AI引導摘要'];
+      const csvRows = [headers.join(',')];
+
+      logs.forEach(r => {
+        const rowVals = [
+          r.timeStr || '',
+          r.userId || '',
+          r.type || '',
+          `步驟${r.big6Step || 1}`,
+          r.topic || '',
+          r.islandName || '',
+          r.userQuery || '',
+          r.aiSummary || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`);
+        csvRows.push(rowVals.join(','));
       });
 
-      searchLogs.forEach(s => {
-        rows.push([
-          '探索與搜尋軌跡',
-          s.formattedTime,
-          s.studentLabel,
-          `步驟 ${s.big6Step}`,
-          s.topic,
-          s.actionType,
-          s.targetResource,
-          s.details
-        ]);
-      });
-
-      // Add UTF-8 BOM (\uFEFF) so Microsoft Excel opens Traditional Chinese cleanly
-      const csvContent = '\uFEFF' + rows.map(r => r.map(escapeCSV).join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `小論文Big6探索與對話紀錄_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `小論文知識島_學習歷程報表_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已匯出 CSV 報表（可用 Excel 直接開啟）');
+      showToast(`已成功匯出 ${logs.length} 筆學習歷程 CSV 報表！`);
     }
 
     function exportLogsToJSON() {
-      if (!window.BackendDB) return;
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        searchAndIslandLogs: window.BackendDB.searchLogs || [],
-        aiChatLogs: window.BackendDB.chatLogs || []
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+      if (logs.length === 0) {
+        showToast('目前尚無紀錄可匯出！');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `小論文Big6後台原始資料_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `小論文知識島_原始紀錄_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已匯出 JSON 原始資料');
+      showToast(`已成功匯出 ${logs.length} 筆 JSON 原始資料！`);
     }
 
-    // Initialize Step 1 quick prompts on load
+    // Initialize Step 1 quick prompts & record topic manual edits on load
     window.addEventListener('DOMContentLoaded', () => {
       selectBig6Step(1);
       updateGeminiKeyUI();
+      const topicInput = document.getElementById('research-topic-input');
+      if (topicInput) {
+        topicInput.addEventListener('change', (e) => {
+          const val = e.target.value.trim();
+          if (val) {
+            logMonitorEvent({
+              type: 'topic_set',
+              islandName: '研究主題設定',
+              userQuery: `手動輸入題目：${val}`,
+              aiSummary: `更新小論文研究題目`
+            });
+          }
+        });
+      }
+      refreshBackendUI();
     });
   </script>
 </body>
