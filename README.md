@@ -4,5 +4,5 @@
 
 - 入口檔案：`index.html`
 - 外部資源皆由 CDN 載入（Tailwind CSS、Google Fonts、Font Awesome、Marked.js、Firebase SDK）
-- 注意：程式中的 Gemini API key 為空，AI 問答功能需另行設定才能運作；切勿將個人 API key 寫入公開 repo。
+- AI 問答採用「使用者自行填入 Gemini API key」：key 只保存在使用者瀏覽器的 localStorage，不寫入程式碼與公開 repo。
 - Firebase 雲端設定未內含，頁面會以本機工作階段紀錄模式運作。

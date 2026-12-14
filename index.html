@@ -830,6 +830,22 @@
         </div>
       </div>
 
+      <!-- Gemini API Key Bar (visitor-supplied key, stored only in this browser) -->
+      <div class="px-3 py-2 bg-indigo-50/80 border-t border-indigo-100">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-key text-indigo-500 text-xs shrink-0"></i>
+          <input id="gemini-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="貼上你的 Gemini API key 啟用 AI 問答" class="flex-1 min-w-0 text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-slate-800" onkeydown="if(event.key==='Enter'){event.preventDefault();saveGeminiApiKey();}" />
+          <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">儲存</button>
+          <button type="button" id="gemini-api-key-clear-btn" onclick="clearGeminiApiKey()" class="hidden shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold transition">清除</button>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">
+          <span id="gemini-api-key-status">尚未設定 key，AI 問答暫時無法使用。</span>
+          Key 只保存在你這台裝置的瀏覽器裡，不會上傳到本站；還沒有 key 可到
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">Google AI Studio</a>
+          免費申請。
+        </p>
+      </div>
+
       <!-- Chat Input Form -->
       <div class="p-3 bg-white border-t border-slate-200">
         <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
@@ -1878,8 +1894,58 @@
       }
     }
 
+    // Visitor-supplied Gemini API key: kept only in this browser's localStorage,
+    // never embedded in the page source or sent anywhere except Google's API.
+    const GEMINI_API_KEY_STORAGE = 'big6_gemini_api_key';
+
+    function getGeminiApiKey() {
+      try { return (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim(); }
+      catch (e) { return ''; }
+    }
+
+    function updateGeminiKeyUI() {
+      const input = document.getElementById('gemini-api-key-input');
+      const clearBtn = document.getElementById('gemini-api-key-clear-btn');
+      const status = document.getElementById('gemini-api-key-status');
+      if (!input || !status) return;
+      const saved = getGeminiApiKey();
+      if (saved) {
+        input.value = saved;
+        clearBtn.classList.remove('hidden');
+        status.textContent = '已儲存你的 key，AI 問答可以使用了。';
+      } else {
+        input.value = '';
+        clearBtn.classList.add('hidden');
+        status.textContent = '尚未設定 key，AI 問答暫時無法使用。';
+      }
+    }
+
+    function saveGeminiApiKey() {
+      const input = document.getElementById('gemini-api-key-input');
+      const key = (input.value || '').trim();
+      if (!key) { showToast('請先貼上你的 Gemini API key'); input.focus(); return; }
+      try { localStorage.setItem(GEMINI_API_KEY_STORAGE, key); } catch (e) {}
+      updateGeminiKeyUI();
+      showToast('API key 已儲存在這台裝置的瀏覽器');
+    }
+
+    function clearGeminiApiKey() {
+      try { localStorage.removeItem(GEMINI_API_KEY_STORAGE); } catch (e) {}
+      updateGeminiKeyUI();
+      showToast('已清除這台裝置上儲存的 API key');
+    }
+
     async function sendMessageToGemini(userText) {
       if (isGenerating) return;
+
+      if (!getGeminiApiKey()) {
+        appendChatMessage('model',
+          '🔑 **還差一步就能啟用 AI 問答**\n\n請在下方輸入框上方貼上你自己的 **Gemini API key** 並按「儲存」，之後再問我一次就可以囉！\n\nKey 只會保存在你這台裝置的瀏覽器裡，不會上傳到本站。還沒有 key 的話，可以到 [Google AI Studio](https://aistudio.google.com/apikey) 免費申請。\n\n在那之前，你依然可以點擊左側地圖上的四座「圖書館資源島嶼」，查看完整的檢索攻略與官方連結喔！');
+        const keyInput = document.getElementById('gemini-api-key-input');
+        if (keyInput) keyInput.focus();
+        return;
+      }
+
       isGenerating = true;
 
       const submitBtn = document.getElementById('chat-submit-btn');
@@ -1916,8 +1982,8 @@
         chatHistory = chatHistory.slice(-10);
       }
 
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiKey = getGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const payload = {
         contents: chatHistory,
@@ -1954,7 +2020,7 @@
         loadingBubble.remove();
         appendChatMessage(
           'model',
-          `⚠️ **連線暫時中斷**：目前無法連接到 Gemini AI 服務（${error.message}）。\n\n不過別擔心！你依然可以點擊左側地圖上的四座「圖書館資源島嶼」，查看完整的國圖與公共圖書館檢索攻略與官方連結喔！`
+          `⚠️ **連線暫時中斷**：目前無法連接到 Gemini AI 服務（${error.message}）。${/api.?key|permission|403|400/i.test(error.message) ? '\n\n看起來可能是 API key 有問題，請確認下方儲存的 key 是否正確、是否已啟用 Gemini API，修正後再試一次。' : ''}\n\n不過別擔心！你依然可以點擊左側地圖上的四座「圖書館資源島嶼」，查看完整的國圖與公共圖書館檢索攻略與官方連結喔！`
         );
       } finally {
         isGenerating = false;
@@ -2236,6 +2302,7 @@
     // Initialize Step 1 quick prompts on load
     window.addEventListener('DOMContentLoaded', () => {
       selectBig6Step(1);
+      updateGeminiKeyUI();
     });
   </script>
 </body>
