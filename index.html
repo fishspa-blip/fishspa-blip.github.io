@@ -933,6 +933,12 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // Firebase web config for GitHub Pages deployment.
+    // Paste the firebaseConfig object from Firebase Console here to enable
+    // anonymous-auth cloud sync. This config is not a secret; access is
+    // controlled by Firestore security rules. Leave null for local-only mode.
+    const EMBEDDED_FIREBASE_CONFIG = null;
+
     window.BackendMonitor = {
       logs: [],
       userId: 'guest-' + Math.random().toString(36).substring(2, 10),
@@ -945,11 +951,16 @@
         if (sessionDisplay) sessionDisplay.textContent = this.userId;
 
         try {
-          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          let firebaseConfig = null;
+          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            firebaseConfig = JSON.parse(__firebase_config);
+          } else if (EMBEDDED_FIREBASE_CONFIG) {
+            firebaseConfig = EMBEDDED_FIREBASE_CONFIG;
+          }
+          if (!firebaseConfig) {
             this.updateConnectionStatus(false, '本機即時紀錄模式');
             return;
           }
-          const firebaseConfig = JSON.parse(__firebase_config);
           const app = initializeApp(firebaseConfig);
           const auth = getAuth(app);
           this.db = getFirestore(app);
@@ -1008,7 +1019,10 @@
           topic: eventData.topic || '未設定題目',
           islandName: eventData.islandName || '-',
           userQuery: eventData.userQuery || '',
-          aiSummary: eventData.aiSummary || ''
+          aiSummary: eventData.aiSummary || '',
+          aiReply: (eventData.aiReply || '').slice(0, 10000),
+          recommendedResources: Array.isArray(eventData.recommendedResources)
+            ? eventData.recommendedResources.slice(0, 12) : []
         };
 
         // Optimistic local push so UI updates immediately
@@ -1983,7 +1997,9 @@
         type: 'ai_chat',
         islandName: recommendedLinks.map(r => r.islandShort).join('、') || '全群島綜合導航',
         userQuery: userMessage,
-        aiSummary: aiReply.replace(/[#*`]/g, '').replace(/\s+/g, ' ').slice(0, 140) + '...'
+        aiSummary: aiReply.replace(/[#*`]/g, '').replace(/\s+/g, ' ').slice(0, 140) + '...',
+        aiReply: aiReply,
+        recommendedResources: recommendedLinks.map(r => `${r.islandShort}：${r.resourceTitle}`)
       });
 
       chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });

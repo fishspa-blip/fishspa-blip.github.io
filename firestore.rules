@@ -1,0 +1,14 @@
+rules_version = '2';
+// 圖書館資源探索島：學生匿名登入後只能新增自己的學習紀錄，
+// 且只能讀取自己的紀錄；老師請至 Firebase Console 查看全部資料。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/learning_logs/{logId} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
