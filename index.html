@@ -1128,6 +1128,21 @@
 
   <!-- Backend Monitor & Learning Analytics Modal (Teacher / Librarian View) -->
 
+
+  <!-- In-page Confirm Dialog (replaces native confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <p id="confirm-modal-message" class="text-sm font-bold text-slate-800 mt-3 leading-relaxed"></p>
+      <div class="flex gap-2 mt-5">
+        <button type="button" id="confirm-modal-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition">取消</button>
+        <button type="button" id="confirm-modal-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-black transition shadow-sm">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Backend Login Gate -->
   <div id="backend-login-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6">
@@ -2577,8 +2592,20 @@
       closeBackendModal();
       showToast('後台已鎖定');
     }
+    function showConfirmDialog(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-modal-message').textContent = message;
+        modal.classList.remove('hidden');
+        const ok = document.getElementById('confirm-modal-ok');
+        const cancel = document.getElementById('confirm-modal-cancel');
+        const done = (v) => { modal.classList.add('hidden'); ok.onclick = null; cancel.onclick = null; resolve(v); };
+        ok.onclick = () => done(true);
+        cancel.onclick = () => done(false);
+      });
+    }
     async function deleteBackendLog(id, timestampMs) {
-      if (!confirm('確定要刪除這筆學習紀錄嗎？刪除後無法復原。')) return;
+      if (!(await showConfirmDialog('確定要刪除這筆學習紀錄嗎？刪除後無法復原。'))) return;
       try {
         await window.BackendMonitor.deleteLog(id, timestampMs);
         showToast('已刪除這筆紀錄');
@@ -2590,7 +2617,7 @@
     async function clearAllBackendLogs() {
       const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
       if (logs.length === 0) { showToast('目前沒有紀錄可刪除'); return; }
-      if (!confirm(`確定要刪除後台顯示的全部 ${logs.length} 筆紀錄嗎？刪除後無法復原。`)) return;
+      if (!(await showConfirmDialog(`確定要刪除後台顯示的全部 ${logs.length} 筆紀錄嗎？刪除後無法復原。`))) return;
       try {
         await window.BackendMonitor.clearAllLogs();
         showToast('已刪除全部紀錄');
