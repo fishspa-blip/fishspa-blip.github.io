@@ -1115,6 +1115,25 @@
   </div>
 
   <!-- Backend Monitor & Learning Analytics Modal (Teacher / Librarian View) -->
+
+  <!-- Backend Login Gate -->
+  <div id="backend-login-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h2 class="text-lg font-black text-slate-900 text-center mt-3">後台監控登入</h2>
+      <p class="text-xs text-slate-500 text-center mt-1">請輸入老師帳號與密碼</p>
+      <label class="block text-xs font-bold text-slate-600 mt-5 mb-1">帳號</label>
+      <input id="backend-login-account" type="text" autocomplete="username" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" placeholder="帳號" />
+      <label class="block text-xs font-bold text-slate-600 mt-3 mb-1">密碼</label>
+      <input id="backend-login-password" type="password" autocomplete="current-password" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" placeholder="密碼" onkeydown="if(event.key==='Enter')submitBackendLogin()" />
+      <p id="backend-login-error" class="hidden text-xs font-bold text-rose-600 mt-2">帳號或密碼不正確，請再試一次。</p>
+      <button type="button" onclick="submitBackendLogin()" class="w-full mt-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-black transition shadow-sm">登入後台</button>
+      <button type="button" onclick="closeBackendLogin()" class="w-full mt-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">取消</button>
+    </div>
+  </div>
+
   <div id="backend-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
     <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
       <!-- Modal Header -->
@@ -1144,6 +1163,9 @@
           <button type="button" onclick="exportLogsToJSON()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/15">
             <i class="fa-solid fa-code"></i>
             <span class="hidden sm:inline">匯出 JSON</span>
+          </button>
+          <button type="button" onclick="lockBackend()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/15" title="鎖定後台">
+            <i class="fa-solid fa-lock"></i><span class="hidden sm:inline">鎖定</span>
           </button>
           <button type="button" onclick="closeBackendModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition ml-1" title="關閉後台">
             <i class="fa-solid fa-xmark text-lg"></i>
@@ -1213,6 +1235,9 @@
           </select>
         </div>
 
+        <button type="button" onclick="clearAllBackendLogs()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-trash-can"></i><span>刪除全部紀錄</span>
+        </button>
         <div class="flex items-center gap-2 flex-1 sm:flex-initial">
           <div class="relative flex-1 sm:w-64">
             <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1232,6 +1257,7 @@
                 <th class="py-2.5 px-3 w-28">Big6 步驟</th>
                 <th class="py-2.5 px-3 w-44">研究題目 / 目標島嶼</th>
                 <th class="py-2.5 px-3">搜尋關鍵字 / AI 對話摘要</th>
+                <th class="py-2.5 px-3 w-16">操作</th>
               </tr>
             </thead>
             <tbody id="backend-logs-tbody" class="divide-y divide-slate-100 text-xs text-slate-700">
@@ -1247,7 +1273,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, where, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
     import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
 
@@ -1401,6 +1427,24 @@
             // Keep local entry silently if write fails
           }
         }
+      },
+
+      async deleteLog(id, timestampMs) {
+        this.logs = this.logs.filter(l => !(id ? l.id === id : l.timestampMs === timestampMs));
+        if (id && this.isCloudConnected && this.db) {
+          await deleteDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs', id));
+        }
+        if (typeof window.refreshBackendUI === 'function') window.refreshBackendUI();
+      },
+
+      async clearAllLogs() {
+        const ids = this.logs.map(l => l.id).filter(Boolean);
+        this.logs = [];
+        if (this.isCloudConnected && this.db) {
+          await Promise.all(ids.map(id =>
+            deleteDoc(doc(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs', id))));
+        }
+        if (typeof window.refreshBackendUI === 'function') window.refreshBackendUI();
       }
     };
 
@@ -2476,10 +2520,70 @@
     // =========================================================================
     // 6. BACKEND MONITOR MODAL & CSV/JSON EXPORT
     // =========================================================================
+    // Backend gate: only a SHA-256 hash of "account:password" is stored here.
+    const BACKEND_CREDENTIAL_HASH = '281f05b741053bd28781d1ac13da2430cb5528b7c49088bb596e0';
+    function isBackendUnlocked() {
+      try { return sessionStorage.getItem('big6_backend_unlocked') === '1'; } catch (e) { return false; }
+    }
     function openBackendModal() {
+      if (!isBackendUnlocked()) {
+        const login = document.getElementById('backend-login-modal');
+        if (login) {
+          login.classList.remove('hidden');
+          setTimeout(() => document.getElementById('backend-login-account')?.focus(), 50);
+        }
+        return;
+      }
       const modal = document.getElementById('backend-modal');
       if (modal) {
         modal.classList.remove('hidden');
+        refreshBackendUI();
+      }
+    }
+    function closeBackendLogin() {
+      document.getElementById('backend-login-modal')?.classList.add('hidden');
+    }
+    async function submitBackendLogin() {
+      const account = (document.getElementById('backend-login-account')?.value || '').trim();
+      const password = document.getElementById('backend-login-password')?.value || '';
+      const data = new TextEncoder().encode(`${account}:${password}`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hex === BACKEND_CREDENTIAL_HASH) {
+        try { sessionStorage.setItem('big6_backend_unlocked', '1'); } catch (e) {}
+        document.getElementById('backend-login-error')?.classList.add('hidden');
+        document.getElementById('backend-login-password').value = '';
+        closeBackendLogin();
+        openBackendModal();
+        showToast('後台登入成功');
+      } else {
+        document.getElementById('backend-login-error')?.classList.remove('hidden');
+      }
+    }
+    function lockBackend() {
+      try { sessionStorage.removeItem('big6_backend_unlocked'); } catch (e) {}
+      closeBackendModal();
+      showToast('後台已鎖定');
+    }
+    async function deleteBackendLog(id, timestampMs) {
+      if (!confirm('確定要刪除這筆學習紀錄嗎？刪除後無法復原。')) return;
+      try {
+        await window.BackendMonitor.deleteLog(id, timestampMs);
+        showToast('已刪除這筆紀錄');
+      } catch (e) {
+        showToast('刪除失敗，請確認網路後再試');
+        refreshBackendUI();
+      }
+    }
+    async function clearAllBackendLogs() {
+      const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+      if (logs.length === 0) { showToast('目前沒有紀錄可刪除'); return; }
+      if (!confirm(`確定要刪除後台顯示的全部 ${logs.length} 筆紀錄嗎？刪除後無法復原。`)) return;
+      try {
+        await window.BackendMonitor.clearAllLogs();
+        showToast('已刪除全部紀錄');
+      } catch (e) {
+        showToast('刪除失敗，請確認網路後再試');
         refreshBackendUI();
       }
     }
@@ -2570,7 +2674,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400 font-medium">
+            <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
               目前尚無符合篩選條件的學習歷程紀錄，請先點擊知識島嶼或與 Big6 AI 導師對話！
             </td>
           </tr>
@@ -2596,6 +2700,11 @@
             <td class="py-2.5 px-3">
               <div class="font-bold text-slate-800 text-xs">${escapeHTML(item.userQuery)}</div>
               ${item.aiSummary ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHTML(item.aiSummary)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <button type="button" onclick="deleteBackendLog('${item.id || ''}', ${item.timestampMs || 0})" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition" title="刪除這筆紀錄">
+                <i class="fa-solid fa-trash-can"></i> 刪除
+              </button>
             </td>
           </tr>
         `;
@@ -2672,6 +2781,11 @@
     window.handleInputKeydown = handleInputKeydown;
     window.sendMessageToAI = sendMessageToAI;
     window.openBackendModal = openBackendModal;
+    window.closeBackendLogin = closeBackendLogin;
+    window.submitBackendLogin = submitBackendLogin;
+    window.lockBackend = lockBackend;
+    window.deleteBackendLog = deleteBackendLog;
+    window.clearAllBackendLogs = clearAllBackendLogs;
     window.closeBackendModal = closeBackendModal;
     window.refreshBackendUI = refreshBackendUI;
     window.renderBackendLogsTable = renderBackendLogsTable;

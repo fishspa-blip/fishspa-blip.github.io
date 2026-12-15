@@ -8,7 +8,9 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid;
       allow read: if request.auth != null
         && resource.data.userId == request.auth.uid;
-      allow update, delete: if false;
+      allow delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+      allow update: if false;
     }
   }
 }
