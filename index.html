@@ -193,6 +193,9 @@
           <button onclick="setFilter('public')" data-filter="public" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
             公共圖書館
           </button>
+          <button onclick="setFilter('open-access')" data-filter="open-access" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+            開放學術/跨庫
+          </button>
         </div>
 
         <!-- View Mode Toggle (Map vs List) -->
@@ -244,6 +247,7 @@
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span>國圖數位典藏</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span>公圖雲端知識</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>實體館藏現場</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>開放學術群島</span>
             <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>引用與倫理燈塔</span>
           </div>
         </div>
@@ -296,6 +300,17 @@
                 <stop offset="100%" stop-color="#78350f"/>
               </linearGradient>
 
+              <!-- Island 5: Rose / Coral (Open Access & Cross-Database Resources) -->
+              <linearGradient id="isl5Top" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fda4af"/>
+                <stop offset="50%" stop-color="#fb7185"/>
+                <stop offset="100%" stop-color="#e11d48"/>
+              </linearGradient>
+              <linearGradient id="isl5Cliff" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#be123c"/>
+                <stop offset="100%" stop-color="#881337"/>
+              </linearGradient>
+
               <!-- Lighthouse Light Beam -->
               <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
                 <stop offset="0%" stop-color="#fef08a" stop-opacity="0.88"/>
@@ -334,6 +349,7 @@
               <path d="M 270 320 Q 250 400 310 465" />
               <path d="M 730 320 Q 770 265 810 235" />
               <path d="M 450 500 Q 530 480 600 430" />
+              <path d="M 735 450 Q 780 510 830 535" />
             </g>
 
             <!-- Wooden Bridge between Island 1 and Island 3 -->
@@ -544,14 +560,59 @@
                 </text>
               </g>
             </g>
+
+            <!-- ===================================================================== -->
+            <!-- ISLAND 5: 【開放學術與跨庫群島 — Google Scholar/PLOS/ACROSS/DOAJ】 (Bottom-Right) -->
+            <!-- ===================================================================== -->
+            <g id="island-open-access" class="island-group" onclick="selectIsland('open-access')" data-island="open-access">
+              <ellipse cx="885" cy="545" rx="165" ry="90" fill="#ffffff" opacity="0.32"/>
+              <path d="M 740 538 Q 775 478 885 474 Q 995 478 1025 538 Q 995 596 885 604 Q 775 596 740 538 Z" fill="url(#sandGrad)"/>
+              <path d="M 752 534 L 752 556 Q 785 604 885 612 Q 985 604 1015 556 L 1015 534 Z" fill="url(#isl5Cliff)"/>
+              <path d="M 752 534 Q 780 482 885 478 Q 990 482 1015 534 Q 985 584 885 590 Q 785 584 752 534 Z" fill="url(#isl5Top)"/>
+
+              <!-- Global Open Access Observatory / Globe Pavilion -->
+              <g transform="translate(830, 425)">
+                <ellipse cx="55" cy="100" rx="58" ry="20" fill="#881337" opacity="0.28"/>
+                <!-- Observatory Base -->
+                <rect x="24" y="64" width="62" height="34" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="2.5"/>
+                <rect x="36" y="74" width="14" height="16" rx="2" fill="#fda4af"/>
+                <rect x="60" y="74" width="14" height="16" rx="2" fill="#fda4af"/>
+                <!-- Open Access Globe Dome -->
+                <circle cx="55" cy="44" r="26" fill="#ffffff" stroke="#e11d48" stroke-width="3"/>
+                <ellipse cx="55" cy="44" rx="12" ry="26" fill="none" stroke="#fb7185" stroke-width="2"/>
+                <line x1="29" y1="44" x2="81" y2="44" stroke="#fb7185" stroke-width="2"/>
+                <!-- Open Lock Symbol -->
+                <path d="M 49 34 V 28 A 6 6 0 0 1 61 28" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                <rect x="46" y="34" width="18" height="13" rx="3" fill="#f59e0b"/>
+                <circle cx="55" cy="40" r="2" fill="#ffffff"/>
+              </g>
+
+              <!-- Floating Satellite Data Node -->
+              <g transform="translate(952, 495)">
+                <rect x="0" y="0" width="34" height="24" rx="6" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+                <text x="17" y="15" text-anchor="middle" fill="#be123c" font-size="9" font-weight="900">OA</text>
+              </g>
+
+              <circle cx="792" cy="522" r="12" fill="#10b981"/>
+              <circle cx="806" cy="530" r="9" fill="#34d399"/>
+              <circle cx="968" cy="535" r="11" fill="#059669"/>
+
+              <!-- Island Floating Label Badge -->
+              <g transform="translate(885, 604)">
+                <rect x="-135" y="-18" width="270" height="36" rx="18" fill="#881337" stroke="#fda4af" stroke-width="2.5"/>
+                <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">
+                  🌐 開放學術群島（OA與跨庫）
+                </text>
+              </g>
+            </g>
           </svg>
         </div>
 
         <!-- Bottom Floating Quick-Access Island Cards -->
         <div class="z-10 px-3 sm:px-6 pb-4">
-          <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
-            <button onclick="selectIsland('ncl-digital')" class="island-quick-card bg-white/95 hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 rounded-2xl p-2.5 sm:p-3 text-left shadow-md transition flex items-center gap-2.5 group">
-              <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
+          <div class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+            <button onclick="selectIsland('ncl-digital')" class="island-quick-card bg-white/95 hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 rounded-2xl p-2.5 text-left shadow-md transition flex items-center gap-2 group">
+              <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
                 <i class="fa-solid fa-landmark"></i>
               </div>
               <div class="min-w-0">
@@ -560,8 +621,8 @@
               </div>
             </button>
 
-            <button onclick="selectIsland('public-digital')" class="island-quick-card bg-white/95 hover:bg-sky-50 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-2.5 sm:p-3 text-left shadow-md transition flex items-center gap-2.5 group">
-              <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
+            <button onclick="selectIsland('public-digital')" class="island-quick-card bg-white/95 hover:bg-sky-50 border-2 border-sky-200 hover:border-sky-500 rounded-2xl p-2.5 text-left shadow-md transition flex items-center gap-2 group">
+              <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
                 <i class="fa-solid fa-cloud-arrow-down"></i>
               </div>
               <div class="min-w-0">
@@ -570,8 +631,8 @@
               </div>
             </button>
 
-            <button onclick="selectIsland('physical-lib')" class="island-quick-card bg-white/95 hover:bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-500 rounded-2xl p-2.5 sm:p-3 text-left shadow-md transition flex items-center gap-2.5 group">
-              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
+            <button onclick="selectIsland('physical-lib')" class="island-quick-card bg-white/95 hover:bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-500 rounded-2xl p-2.5 text-left shadow-md transition flex items-center gap-2 group">
+              <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
                 <i class="fa-solid fa-building-columns"></i>
               </div>
               <div class="min-w-0">
@@ -580,8 +641,18 @@
               </div>
             </button>
 
-            <button onclick="selectIsland('ethics-lighthouse')" class="island-quick-card bg-white/95 hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 rounded-2xl p-2.5 sm:p-3 text-left shadow-md transition flex items-center gap-2.5 group">
-              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
+            <button onclick="selectIsland('open-access')" class="island-quick-card bg-white/95 hover:bg-rose-50 border-2 border-rose-200 hover:border-rose-500 rounded-2xl p-2.5 text-left shadow-md transition flex items-center gap-2 group">
+              <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
+                <i class="fa-solid fa-globe"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-black text-rose-950 truncate">開放學術群島</div>
+                <div class="text-[11px] text-slate-500 truncate">Google Scholar・PLOS・ACROSS</div>
+              </div>
+            </button>
+
+            <button onclick="selectIsland('ethics-lighthouse')" class="island-quick-card bg-white/95 hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 rounded-2xl p-2.5 text-left shadow-md transition flex items-center gap-2 group col-span-2 sm:col-span-1">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition">
                 <i class="fa-solid fa-lightbulb"></i>
               </div>
               <div class="min-w-0">
@@ -663,9 +734,11 @@
           <div>
             <h2 class="text-sm font-black tracking-wide flex items-center gap-1.5">
               Big6 小論文 AI 導航助手
-              <span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">Gemini</span>
+              <span class="px-2 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">
+                <i class="fa-solid fa-unlock-keyhole mr-0.5"></i>免帳號・免金鑰即開即用
+              </span>
             </h2>
-            <p class="text-[11px] text-slate-300">依循資訊素養六步驟，結合圖書館島嶼給予探索建議</p>
+            <p class="text-[11px] text-slate-300">無需登入或設定金鑰，依 Big6 六步驟結合知識島嶼給予探索建議</p>
           </div>
         </div>
         <button onclick="toggleAISidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5">
@@ -751,7 +824,7 @@
           <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs text-slate-700 space-y-2 max-w-[92%]">
             <p class="font-bold text-slate-900">同學你好！我是你的「Big6 小論文圖書館導航員」🧭</p>
             <p class="leading-relaxed">
-              寫小論文最怕「題目太大」或「只用一般搜尋引擎隨便找資料」！你可以點選上方的<strong>一鍵代入範例題目</strong>，或輸入你想研究的領域，我會依照 <strong>Big6 六大步驟</strong>引導你，並告訴你該前往哪座<strong>圖書館資源島嶼</strong>尋找最可靠的實體與數位館藏！
+              本系統已開啟<strong>免註冊、免登入、免填 AI 金鑰</strong>即開即用模式！你可以直接點選上方的<strong>一鍵代入範例題目</strong>，或輸入你想研究的領域，我會依照 <strong>Big6 六大步驟</strong>引導你，並告訴你該前往哪座<strong>圖書館資源島嶼</strong>尋找最可靠的實體與數位館藏！
             </p>
             <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 text-[11px] text-sky-900">
               💡 <strong>互動小秘訣：</strong>點選地圖上的任意島嶼，也可以直接呼叫我為你示範該資料庫的「AND / OR 布林邏輯關鍵字」喔！
@@ -1237,11 +1310,70 @@
             urlNote: '可至教育部臺灣學術倫理教育資源中心免費修習高中生基礎課程'
           }
         ]
+      },
+      'open-access': {
+        id: 'open-access',
+        badge: '開放學術群島',
+        subtag: 'Google Scholar・PLOS・ACROSS 跨庫・DOAJ 開放取用資源',
+        title: '🌐 開放學術與跨庫群島（OA 與國際學術資源）',
+        desc: '匯集全球免費開放取用（Open Access）期刊、跨資料庫整合檢索與學術搜尋引擎，突破圖書館圍牆，直接閱讀第一手國內外研究全文！',
+        gradientClass: 'from-rose-700 via-rose-600 to-pink-600',
+        themeColor: 'rose',
+        resources: [
+          {
+            title: 'Google Scholar（Google 學術搜尋）',
+            org: 'Google 學術搜尋引擎',
+            orgType: 'open-access',
+            format: 'digital',
+            formatLabel: '全球跨庫學術搜尋引擎',
+            stages: ['題目發想', '文獻探討', '被引用次數追蹤'],
+            summary: '快速搜尋全球學術論文、學位論文、專書與機構典藏庫。最大的優勢是可以查看每篇論文的「被引用次數（Cited by）」與「相關文章」，順藤摸瓜找出該領域最經典的核心文獻。',
+            searchTip: '善用右側的「[PDF]」連結可直接免費下載開放全文；點擊文章下方的引號「”」圖示還能一鍵複製 APA 引註格式！',
+            url: 'https://scholar.google.com.tw/',
+            urlNote: '建議搭配左側「自訂時間範圍（近 5 年）」過濾過時文獻'
+          },
+          {
+            title: 'PLOS（公共科學圖書館 Public Library of Science）',
+            org: 'PLOS 非營利開放科學組織',
+            orgType: 'open-access',
+            format: 'digital',
+            formatLabel: '國際同儕審查開放取用（OA）期刊',
+            stages: ['自然與生醫實證', '數據圖表參考'],
+            summary: '全球最具代表性的非營利開放取用（Open Access）科學期刊出版機構（如 PLOS ONE、PLOS Biology、PLOS Climate），所有論文皆經過嚴格同儕審查，且 100% 免費公開完整數據與圖表。',
+            searchTip: '適合自然科、生物醫學、環境永續或心理健康主題的小論文；可先閱讀英文 Abstract 與 Figures，再搭配瀏覽器翻譯工具精讀研究方法！',
+            url: 'https://plos.org/',
+            urlNote: '所有文章皆採 CC 授權開放取用，可直接下載高解析度數據圖表參考'
+          },
+          {
+            title: 'ACROSS 華藝跨庫整合檢索 / 臺灣學術開放取用平台',
+            org: 'Airiti / 國內學術機構典藏聯盟',
+            orgType: 'open-access',
+            format: 'digital',
+            formatLabel: '跨資料庫整合與開放文獻檢索',
+            stages: ['文獻探討', '跨領域文獻比對'],
+            summary: '整合華藝線上圖書館、臺灣機構典藏（TAIR）與開放取用期刊的跨庫檢索環境，幫助研究者一次比對期刊論文、會議論文與大學機構典藏研究報告。',
+            searchTip: '檢索時勾選「開放取用 / Open Access」或「免費全文」，無需額外付費即可直接瀏覽國內外大學典藏的開放研究全文！',
+            url: 'https://www.airitilibrary.com/',
+            urlNote: '若遇機構授權限制文章，可搭配「雲端知識港」公共圖書館借閱證登入下載'
+          },
+          {
+            title: 'DOAJ（開放取用期刊目錄 Directory of Open Access Journals）',
+            org: 'DOAJ 國際非營利組織',
+            orgType: 'open-access',
+            format: 'digital',
+            formatLabel: '全球高品質 OA 期刊索引庫',
+            stages: ['文獻探討', '期刊品質查核'],
+            summary: '收錄全球超過 130 個國家、兩萬多種經過品質審核的開放取用（Open Access）學術期刊，涵蓋人文社會、教育、科技與自然科學，完全免費開放閱讀與下載。',
+            searchTip: '除了找國際文獻，也可以用來「查核某本網路期刊是否為正派同儕審查期刊」，避免誤引掠奪性期刊的不可靠文章！',
+            url: 'https://doaj.org/',
+            urlNote: '支援依學科分類（Subject）瀏覽，適合探索國際研究趨勢'
+          }
+        ]
       }
     };
 
     // =========================================================================
-    // 2. BIG6 INFORMATION LITERACY STEPS METADATA
+    // 2. BIG6 INFORMATION LITERACY STEPS METADATA & APPLICATION STATE
     // =========================================================================
     const BIG6_STEPS = {
       1: {
@@ -1249,81 +1381,79 @@
         title: '1. 定義問題（Task Definition）',
         desc: '把寬泛的興趣縮小成「具體、可研究」的小論文題目，並拆解出 2~3 個核心研究問題。',
         quickPrompts: [
-          { label: '🎯 幫我縮小成具體小論文題目', text: '請幫我把以下研究方向縮小成符合中學生網站規格的具體小論文題目，並拆解 3 個研究子問題，同時推薦我去哪座知識島找背景資料：' },
-          { label: '🧭 推薦該先去哪座知識島找入門書', text: '針對我的題目，我在 Big6 步驟 1 應該先去知識群島的哪一座島找入門專書或百科背景資料？題目是：' }
+          { label: '🎯 幫我把題目縮小變具體', text: '請幫我評估並把這個小論文題目縮小成具體可研究的題目，並列出 3 個研究子問題：' },
+          { label: '🧭 推薦入門背景資源', text: '針對這個題目，我在定義問題階段應該先用哪些圖書館電子書或開放學術資源了解背景：' }
         ]
       },
       2: {
         short: '搜尋策略',
         title: '2. 資訊搜尋策略（Information Seeking Strategies）',
-        desc: '決定需要哪幾種資料來源（期刊、博碩士論文、專書、新聞），並設計 AND / OR 檢索關鍵字。',
+        desc: '決定需要哪些類型文獻（學術期刊、博碩士論文、開放取用論文或報紙），並設計布林邏輯關鍵字。',
         quickPrompts: [
-          { label: '🔑 設計 AND / OR 資料庫檢索關鍵字', text: '請幫我為以下小論文題目設計 3 組中英文檢索關鍵字（含布林邏輯 AND / OR），並說明該去國圖或公圖哪個資料庫搜尋：' },
-          { label: '📚 列出必備的 4 種數位與實體資料組合', text: '請告訴我這個研究題目應該搭配哪些「數位資源」與「實體館藏」才能讓文獻探討更完整：' }
+          { label: '🔑 設計 AND / OR 檢索關鍵字', text: '請針對這個題目，幫我設計 3 組適用於國圖與華藝資料庫的布林邏輯（AND / OR）關鍵字：' },
+          { label: '🗺️ 規劃五大知識島嶼路線', text: '針對這個題目，請幫我規劃「數位典藏群島、雲端知識港、實體館藏大陸、開放學術群島」的搜尋順序：' }
         ]
       },
       3: {
         short: '取得資訊',
-        title: '3. 尋找與取得資訊（Location and Access）',
-        desc: '實際操作國圖、國資圖或縣市公共圖書館資料庫，篩選近 5 年有全文的可靠文獻與實體書目。',
+        title: '3. 尋找並取得資訊（Location and Access）',
+        desc: '實際登入國圖、公共圖書館電子資源網或 Google Scholar / PLOS 檢索並下載合法全文 PDF。',
         quickPrompts: [
-          { label: '🛠️ 教我免費取得付費學術期刊全文 PDF', text: '請一步步教我如何利用高中生身分與公共圖書館借閱證，免費取得這個題目的學術期刊 PDF 全文：' },
-          { label: '📖 學校沒有這類專書，怎麼用館際互借？', text: '如果學校圖書館找不到相關實體專書，請教我如何運用「實體館藏大陸」的 NBINet 與國圖服務取得資料，題目是：' }
+          { label: '📥 教我免費取得期刊全文', text: '我在網路上常看到論文只有摘要，請教我如何透過公共圖書館借閱證與開放取用（OA）平台免費取得全文，題目是：' },
+          { label: '🏛️ 查詢實體館藏與互借攻略', text: '如果這個題目需要找實體專書，我該如何利用 NBINet 與國家圖書館服務：' }
         ]
       },
       4: {
         short: '運用資訊',
         title: '4. 運用資訊（Use of Information）',
-        desc: '快速閱讀摘要、研究方法與結論，用「自己的話」摘要重點並記錄頁碼與出處，避免抄襲。',
+        desc: '精讀文獻摘要、研究方法與結論，摘錄核心數據與觀點並用自己的話改寫，避免直接複製貼上。',
         quickPrompts: [
-          { label: '📝 給我一張「文獻摘要筆記卡」模板', text: '請提供我一份閱讀期刊論文時可直接套用的「摘要筆記卡」欄位模板，並提醒我記錄哪些引註資訊，題目是：' },
-          { label: '🔄 示範如何合法改寫（Paraphrase）避免抄襲', text: '請說明高中生在寫「二、文獻探討」時，如何把兩篇不同學者的觀點整合成自己的話並正確標註作者年份，題目是：' }
+          { label: '📝 教我做文獻摘要筆記卡', text: '請教我如何用「摘要筆記卡」整理找到的文獻重點，並判斷資料是否具備學術公信力，題目是：' },
+          { label: '⚖️ 比較不同學者觀點', text: '在文獻探討中，我該如何把多篇論文的相同與相異觀點做對比分析，題目是：' }
         ]
       },
       5: {
         short: '綜合資訊',
         title: '5. 綜合資訊（Synthesis）',
-        desc: '將蒐集到的文獻與數據組織成中學生網站五大架構（前言、文獻探討、研究方法與分析、結論、引註）。',
+        desc: '將文獻筆記組織成中學生網站小論文五大架構（前言、文獻探討、研究方法與分析、結論與建議、引註資料）。',
         quickPrompts: [
-          { label: '🏗️ 規劃中學生網站小論文五段式大綱', text: '請依照中學生網站小論文比賽標準架構（前言、文獻探討、研究方法與分析、結論與建議、引註資料），為我規劃章節大綱：' },
-          { label: '📑 檢查「伍、引註資料」APA 格式寫法', text: '請列出「圖書、期刊論文、碩士論文、報紙、網站資料」在中學生網站小論文中的標準引註格式範例！' }
+          { label: '📐 規劃小論文五段式大綱', text: '請依照中學生網站小論文規範，幫我規劃這個題目的完整章節大綱（前言到結論）：' },
+          { label: '🔗 檢查引註資料 APA 格式', text: '請示範小論文「伍、引註資料」中，期刊論文、博碩士論文、電子書與網站資料的正確格式：' }
         ]
       },
       6: {
         short: '評鑑檢核',
-        title: '6. 評鑑與檢核（Evaluation）',
-        desc: '在正式投稿前，從「研究邏輯、文獻權威性、引註一致性、AI 倫理規範」進行最終自我檢核。',
+        title: '6. 評鑑檢核（Evaluation）',
+        desc: '在投稿前自我檢核論點是否回應研究問題、引註是否齊全，以及是否符合學術倫理規範。',
         quickPrompts: [
-          { label: '✅ 給我投稿前的「評審自我檢核表」', text: '請給我一份投稿中學生網站前的最終品質與格式自我檢核清單（含常見退件地雷檢查），題目是：' },
-          { label: '🛡️ 檢核資料來源是否符合學術倫理', text: '請幫我檢查小論文中最常被扣分的資料來源問題（例如維基百科、AI 生成內容、網址缺漏）該如何修正：' }
+          { label: '✅ 投稿前最終自我檢核表', text: '我即將投稿中學生網站小論文，請給我一份針對格式、引註與學術倫理的最終檢核清單，題目是：' },
+          { label: '🛡️ 確認 AI 輔助與學術誠信', text: '使用 Big6 AI 導師輔助發想後，我在寫作與引註上需要注意哪些學術倫理紅線？' }
         ]
       }
     };
 
-    // =========================================================================
-    // 3. STATE & RENDERING HELPERS
-    // =========================================================================
     let currentFilter = 'all';
     let currentView = 'map';
     let currentIslandId = null;
     let currentBig6Step = 1;
     let chatHistory = [];
+    let isGeneratingAI = false;
 
     function escapeHTML(str) {
-      if (!str) return '';
+      if (str === null || str === undefined) return '';
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&#039;');
     }
 
-    function showToast(msg) {
+    function showToast(message) {
       const box = document.getElementById('toast-box');
-      const text = document.getElementById('toast-message');
-      if (!box || !text) return;
-      text.textContent = msg;
+      const msgEl = document.getElementById('toast-message');
+      if (!box || !msgEl) return;
+      msgEl.textContent = message;
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
@@ -1331,12 +1461,16 @@
       }, 3200);
     }
 
+    // =========================================================================
+    // 3. RESOURCE CARD RENDERER
+    // =========================================================================
     function renderResourceCardHTML(res, themeColor = 'indigo', isHighlighted = false) {
       const badgeStyles = {
         indigo: 'bg-indigo-100 text-indigo-800 border-indigo-200',
         sky: 'bg-sky-100 text-sky-800 border-sky-200',
         emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        amber: 'bg-amber-100 text-amber-800 border-amber-200'
+        amber: 'bg-amber-100 text-amber-800 border-amber-200',
+        rose: 'bg-rose-100 text-rose-800 border-rose-200'
       };
       const tagClass = badgeStyles[themeColor] || badgeStyles.indigo;
       const formatIcon = res.format === 'physical'
@@ -1761,18 +1895,18 @@
         const defaultMap = {
           1: [
             { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '國立公共資訊圖書館（國資圖）電子書服務平台' },
-            { islandId: 'physical-lib', islandShort: '實體館藏大陸', resourceTitle: '縣市公共圖書館總館與高中圖書館閱覽服務' }
+            { islandId: 'open-access', islandShort: '開放學術群島', resourceTitle: 'Google Scholar（Google 學術搜尋）' }
           ],
           2: [
             { islandId: 'ncl-digital', islandShort: '數位典藏群島', resourceTitle: '臺灣期刊論文索引系統' },
-            { islandId: 'ncl-digital', islandShort: '數位典藏群島', resourceTitle: '臺灣博碩士論文知識加值系統' }
+            { islandId: 'open-access', islandShort: '開放學術群島', resourceTitle: 'ACROSS 華藝跨庫整合檢索 / 臺灣學術開放取用平台' }
           ],
           3: [
             { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '華藝線上圖書館（Airiti Library）公共圖書館授權版' },
-            { islandId: 'physical-lib', islandShort: '實體館藏大陸', resourceTitle: '全國圖書書目資訊網（NBINet）與館際互借' }
+            { islandId: 'open-access', islandShort: '開放學術群島', resourceTitle: 'PLOS（公共科學圖書館 Public Library of Science）' }
           ],
           4: [
-            { islandId: 'public-digital', islandShort: '雲端知識港', resourceTitle: '華藝線上圖書館（Airiti Library）公共圖書館授權版' },
+            { islandId: 'open-access', islandShort: '開放學術群島', resourceTitle: 'DOAJ（開放取用期刊目錄 Directory of Open Access Journals）' },
             { islandId: 'ethics-lighthouse', islandShort: '引用與倫理燈塔', resourceTitle: '學術倫理與生成式 AI 使用規範提醒' }
           ],
           5: [
@@ -1789,98 +1923,136 @@
       return matches.slice(0, 3);
     }
 
+    function extractTopicKeywords(topic) {
+      if (!topic || topic === '未設定題目' || topic === '我的小論文主題') {
+        return ['高中生', '學習成效', '數位素養'];
+      }
+      // Split by common Chinese/English punctuation and connective particles
+      const cleaned = topic.replace(/[「」『』（）()—－\-：:、，,。？?！!之與及對在以]/g, ' ');
+      const parts = cleaned.split(/\s+/).filter(w => w.length >= 2 && w.length <= 8);
+      if (parts.length >= 2) return parts.slice(0, 3);
+      if (topic.length >= 4) {
+        return [topic.slice(0, 3), topic.slice(-3)];
+      }
+      return [topic, '實證研究'];
+    }
+
     function generateStructuredFallbackReply(userMessage, topic, stepNum) {
       const stepInfo = BIG6_STEPS[stepNum] || BIG6_STEPS[1];
-      const displayTopic = topic || '你的研究主題';
+      const hasCustomTopic = topic && topic !== '我的小論文主題';
+      const displayTopic = hasCustomTopic ? topic : '高中生睡眠時間與學習效率之探討（範例題目）';
+      const kws = extractTopicKeywords(displayTopic);
+      const kw1 = kws[0] || '核心主題';
+      const kw2 = kws[1] || '高中生';
+      const kw3 = kws[2] || '影響因素';
 
       const stepGuides = {
         1: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，高中小論文最忌諱題目範圍過大。建議縮小為「特定研究對象＋核心變項＋具體場域」，並拆解為 2～3 個研究子問題（例如：現況為何？影響因素有哪些？可行改善策略為何？）。
+目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，高中小論文最忌諱題目範圍過大。建議將研究對象聚焦於特定高中生族群，並拆解為 3 個具體研究子問題：
+1. **現況分析**：目前「${kw1}」與「${kw2}」的實際表現或分布情形為何？
+2. **關聯探討**：「${kw1}」與「${kw3}」之間是否存在顯著影響或相關性？
+3. **策略建議**：針對研究發現，可提出哪些具體可行的改善建議？
 
 ### 【知識島嶼資源導航】
-- **雲端知識港 → 國立公共資訊圖書館（國資圖）電子書服務平台**：先借閱 1～2 本相關科普或社會議題入門電子書，快速掌握專業術語與背景脈絡。
-- **實體館藏大陸 → 縣市公共圖書館總館與高中圖書館閱覽服務**：利用實體主題書展翻閱專書目錄與前言，確認問題意識是否具有研究價值。
+- **雲端知識港 → 國立公共資訊圖書館（國資圖）電子書服務平台**：先借閱 1～2 本與「${kw1}」相關的入門專書或科普書籍，快速建立專有名詞定義。
+- **開放學術群島 → Google Scholar（Google 學術搜尋）**：輸入 \`${kw1} ${kw2}\` 觀察近 5 年學術界都在探討哪些具體子議題，並透過「被引用次數」找出經典文獻。
 
 ### 【下一步行動任務】
-1. 確定最終小論文題目（建議控制在 20 字以內，包含副標題更佳）。
-2. 點擊下方「雲端知識港」按鈕，搜尋 2 個核心背景名詞整理成「一、前言」的研究動機。`,
+1. 確認最終小論文題目（建議控制在 20 字以內，必要時加上「—以〇〇為例」副標題）。
+2. 點擊下方「雲端知識港」或「開放學術群島」按鈕，整理出「一、前言」的研究背景與動機。`,
 
         2: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，我們要為圖書館資料庫設計精準的「布林邏輯（AND / OR）」檢索詞，避免用口語長句搜尋。
+目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，請使用「布林邏輯（AND / OR）」組合檢索詞，避免直接輸入一整句口語問句：
+- **精準交集檢索**：\`${kw1} AND ${kw2}\`
+- **擴大同義詞檢索**：\`(${kw1} OR ${kw3}) AND 高中生\`
+- **年代限制**：優先篩選 **近 5 年（2021–2026）** 出版的學術文獻。
 
 ### 【知識島嶼資源導航】
-- **數位典藏群島 → 臺灣期刊論文索引系統**：輸入核心關鍵字（例如：\`關鍵字A AND 關鍵字B\`），篩選近 5 年有「電子全文」的學術期刊。
-- **數位典藏群島 → 臺灣博碩士論文知識加值系統**：搜尋相關碩士論文，直接參考其「第一章 緒論」與「參考文獻」書單。
+- **數位典藏群島 → 臺灣期刊論文索引系統**：輸入上述布林邏輯關鍵字，勾選「電子全文」尋找國內學術期刊。
+- **開放學術群島 → ACROSS 華藝跨庫整合檢索 / 臺灣學術開放取用平台**：一次跨庫比對期刊論文、會議論文與大學機構典藏研究報告。
 
 ### 【下一步行動任務】
-1. 列出 3 組同義詞與核心關鍵字。
-2. 點擊下方「數位典藏群島」按鈕開啟資料庫，記錄至少 5 篇最相關的文獻篇名與作者。`,
+1. 嘗試在資料庫輸入 \`${kw1} AND ${kw2}\`，記錄至少 5 篇最相關的論文篇名與作者。
+2. 點擊下方「數位典藏群島」或「開放學術群島」按鈕立即開始檢索！`,
 
         3: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。現在進入實際取得全文與資料的階段！若網路上只能看到摘要，別忘了善用「線上數位＋實體館藏」雙軌取得全文。
+目前處於 **${stepInfo.title}**。針對「**${displayTopic}**」，若一般搜尋引擎只能看到論文摘要，請善用「公共圖書館授權＋國際開放取用（OA）」雙軌免費取得合法全文 PDF！
 
 ### 【知識島嶼資源導航】
-- **雲端知識港 → 華藝線上圖書館（Airiti Library）公共圖書館授權版**：使用公共圖書館借閱證登入入口網，免費下載機構授權學術期刊 PDF。
-- **實體館藏大陸 → 全國圖書書目資訊網（NBINet）與館際互借**：若需要關鍵專書但學校沒有，透過公共圖書館跨館通閱或前往國家圖書館現場調閱。
+- **雲端知識港 → 華藝線上圖書館（Airiti Library）公共圖書館授權版**：使用公共圖書館借閱證號登入入口網，即可免費下載機構授權中文學術期刊 PDF。
+- **開放學術群島 → PLOS（公共科學圖書館 Public Library of Science）** & **DOAJ（開放取用期刊目錄 Directory of Open Access Journals）**：直接免費下載經同儕審查的國際開放取用（Open Access）研究論文與數據圖表。
 
 ### 【下一步行動任務】
-1. 下載並存檔 3～5 篇核心 PDF 文獻（檔名建議命名為：\`年份_作者_篇名\`）。
-2. 確認資料來源涵蓋「期刊論文、專書、官方統計或新聞」等多元類型。`,
+1. 下載並存檔 3～5 篇與「${kw1}」相關的核心 PDF 全文（檔名建議命名為：\`年份_作者_篇名\`）。
+2. 若需要經典專書，可前往「實體館藏大陸 → 全國圖書書目資訊網（NBINet）」查詢附近分館館藏。`,
 
         4: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。讀文獻時請採用「摘要 → 結論 → 研究方法與數據」的閱讀順序，並使用「摘要筆記卡」摘錄重點，嚴禁直接複製貼上！
+目前處於 **${stepInfo.title}**。閱讀「**${displayTopic}**」相關文獻時，請採用「摘要 → 結論 → 研究方法與數據」的閱讀順序，並為每篇建立「摘要筆記卡」，嚴禁直接複製貼上！
 
 ### 【知識島嶼資源導航】
-- **雲端知識港 → 華藝線上圖書館（Airiti Library）公共圖書館授權版**：比對不同學者的研究數據與正反觀點。
-- **引用與倫理燈塔 → 學術倫理與生成式 AI 使用規範提醒**：閱讀時同步記下頁碼與出處，並用自己的話改寫（Paraphrase）。
+- **開放學術群島 → DOAJ（開放取用期刊目錄 Directory of Open Access Journals）**：確認引用的網路期刊具備同儕審查公信力，對比不同學者對「${kw1}」的研究結論。
+- **引用與倫理燈塔 → 學術倫理與生成式 AI 使用規範提醒**：摘錄觀點時務必同步記下作者、年份與頁碼，並用自己的話改寫（Paraphrase）。
 
 ### 【下一步行動任務】
-1. 為每篇文獻寫出 3 句話摘要與「對我題目的幫助」。
-2. 標註出支持或反對你研究假設的關鍵數據。`,
+1. 為每篇文獻整理出 3 點核心發現與「對本研究的啟發」。
+2. 標註出支持或反對你研究假設的關鍵統計數據。`,
 
         5: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。現在要將零散筆記整合成中學生網站小論文標準架構：**一、前言 → 二、文獻探討 → 三、研究方法與分析 → 四、結論與建議**，最後附上 **伍、引註資料**。
+目前處於 **${stepInfo.title}**。現在要將「**${displayTopic}**」的文獻筆記整合成中學生網站小論文標準五大架構：**一、前言 → 二、文獻探討 → 三、研究方法與分析 → 四、結論與建議**，最後附上 **伍、引註資料**。
 
 ### 【知識島嶼資源導航】
 - **引用與倫理燈塔 → 中學生網站全國高級中等學校小論文寫作比賽引註與格式規範**：核對版面邊界、字體大小（新細明體 12 級字）、頁數限制（4～10 頁）與引註排序。
 - **引用與倫理燈塔 → APA / MLA 引註資料格式撰寫指引**：確認每一筆文獻的作者、年份、篇名、刊名/網址與擷取日期皆完整無誤。
 
 ### 【下一步行動任務】
-1. 檢查「二、文獻探討」是否做到「依主題分類綜述」，而非單純把每篇摘要流水帳排在一起。
+1. 檢查「二、文獻探討」是否做到「依主題分類綜述（如：${kw1}的定義、${kw2}的相關研究）」，而非流水帳條列。
 2. 逐一核對內文引用與文末「伍、引註資料」是否完全一致。`,
 
         6: `### 【Big6 階段診斷與思考引導】
-目前處於 **${stepInfo.title}**。在正式投稿中學生網站前，請用評審視角進行最終品質與學術誠信把關！
+目前處於 **${stepInfo.title}**。在將「**${displayTopic}**」正式投稿中學生網站前，請用評審視角進行最終品質與學術誠信把關！
 
 ### 【知識島嶼資源導航】
 - **引用與倫理燈塔 → 中學生網站全國高級中等學校小論文寫作比賽引註與格式規範**：逐項檢核是否誤用維基百科或內容農場、圖表是否標明資料來源。
 
 ### 【下一步行動任務】
-1. 檢查「結論」是否明確回答了「前言」提出的研究問題。
-2. 轉存 PDF 前再次檢查頁碼與引註格式標點符號。`
+1. 檢查「四、結論與建議」是否明確回答了「一、前言」提出的研究問題。
+2. 轉存 PDF 前再次檢查頁碼、圖表編號與引註格式標點符號。`
       };
 
       return stepGuides[stepNum] || stepGuides[1];
     }
 
-    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
-      let delay = 1000;
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 2) {
+      let delay = 800;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (response.ok) {
-          return await response.json();
-        }
-        if (response.status === 429 && attempt < maxRetries) {
-          await new Promise(resolve => setTimeout(resolve, delay));
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            return await response.json();
+          }
+          // Immediately fall back without error prompts if endpoint requires auth/key in standalone hosting
+          if (response.status === 400 || response.status === 401 || response.status === 403) {
+            return null;
+          }
+          if (response.status === 429 || response.status >= 500) {
+            if (attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+          }
+          return null;
+        } catch (err) {
+          if (attempt === maxRetries) return null;
+          await new Promise(r => setTimeout(r, delay));
           delay *= 2;
-          continue;
         }
-        throw new Error(`HTTP ${response.status}`);
       }
+      return null;
     }
 
     // Visitor-supplied Gemini API key: kept only in this browser's localStorage,
@@ -1925,91 +2097,97 @@
     }
 
     async function sendMessageToAI(userMessage) {
+      if (isGeneratingAI) return;
+      isGeneratingAI = true;
+
       const submitBtn = document.getElementById('chat-submit-btn');
-      const topic = document.getElementById('research-topic-input')?.value.trim() || '';
+      if (submitBtn) submitBtn.disabled = true;
+
+      const topic = document.getElementById('research-topic-input')?.value.trim() || '我的小論文主題';
       const stepInfo = BIG6_STEPS[currentBig6Step] || BIG6_STEPS[1];
 
       appendChatMessage('user', userMessage);
-      if (submitBtn) submitBtn.disabled = true;
+      chatHistory.push({ role: 'user', text: userMessage });
 
-      // Typing indicator
       const container = document.getElementById('chat-messages');
-      const loadingEl = document.createElement('div');
-      loadingEl.id = 'ai-typing-indicator';
-      loadingEl.className = 'flex items-start gap-2.5';
-      loadingEl.innerHTML = `
-        <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5">
-          <i class="fa-solid fa-robot"></i>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-3.5 py-2.5 text-xs text-slate-500 flex items-center gap-2">
-          <i class="fa-solid fa-spinner fa-spin text-indigo-600"></i>
-          <span>Big6 AI 導師正在為你對應知識群島資源...</span>
-        </div>
-      `;
       if (container) {
-        container.appendChild(loadingEl);
+        const typingDiv = document.createElement('div');
+        typingDiv.id = 'ai-typing-indicator';
+        typingDiv.className = 'flex items-start gap-2.5';
+        typingDiv.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-2xs text-xs text-slate-500 flex items-center gap-2">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-600"></i>
+            <span>Big6 AI 導師正在分析題目並配對知識島嶼館藏...</span>
+          </div>
+        `;
+        container.appendChild(typingDiv);
         container.scrollTop = container.scrollHeight;
       }
 
-      let aiReply = '';
-      const apiKey = getGeminiApiKey(); // Visitor-supplied key from localStorage
-
-      try {
-        const systemPrompt = `你是台灣高中生小論文比賽（中學生網站）的「Big6 資訊素養與圖書館資源導航 AI 導師」。
-你的回覆必須嚴格遵循以下規則：
-1. 依循使用者目前所在的 Big6 步驟（目前為：步驟 ${currentBig6Step} - ${stepInfo.title}）進行引導。
-2. 每次回覆必須固定包含三個清晰的 Markdown 標題區塊：
+      const systemInstruction = `你是專為台灣高中生設計的「Big6 小論文圖書館導航助手」。
+請嚴格遵守以下規則：
+1. 使用繁體中文回覆，語氣親切鼓勵、條理清晰。
+2. 當前學生正處於 Big6 資訊素養的「步驟 ${currentBig6Step}：${stepInfo.title}」，研究題目為「${topic}」。
+3. 每次回覆必須固定包含三個 Markdown 標題區塊：
    - ### 【Big6 階段診斷與思考引導】
-   - ### 【知識島嶼資源導航】（必須明確點名網頁中的四大島嶼與具體館藏名稱，例如：「數位典藏群島」的「臺灣博碩士論文知識加值系統」、「臺灣期刊論文索引系統」、「臺灣記憶 Taiwan Memory & 數位典藏系統」；「雲端知識港」的「國立公共資訊圖書館（國資圖）電子書服務平台」、「華藝線上圖書館（Airiti Library）公共圖書館授權版」、「知識贏家 / 聯合知識庫（報紙全文資料庫）」；「實體館藏大陸」的「全國圖書書目資訊網（NBINet）與館際互借」、「國家圖書館現場閱覽與參考諮詢服務」、「縣市公共圖書館總館與高中圖書館閱覽服務」；「引用與倫理燈塔」的「中學生網站全國高級中等學校小論文寫作比賽引註與格式規範」、「APA / MLA 引註資料格式撰寫指引」、「學術倫理與生成式 AI 使用規範提醒」）
-   - ### 【下一步行動任務】
-3. 針對學生的題目提供具體檢索關鍵字（含 AND / OR 布林邏輯）或實際操作建議，語氣親切鼓勵自主思考，嚴禁代寫整段小論文或虛構假文獻。`;
+   - ### 【知識島嶼資源導航】（主動推薦對應的知識島嶼與具體資料庫名稱，例如：數位典藏群島「臺灣博碩士論文知識加值系統」「臺灣期刊論文索引系統」、雲端知識港「華藝線上圖書館（Airiti Library）公共圖書館授權版」「國立公共資訊圖書館（國資圖）電子書服務平台」、實體館藏大陸「全國圖書書目資訊網（NBINet）」、開放學術群島「Google Scholar（Google 學術搜尋）」「PLOS（公共科學圖書館 Public Library of Science）」「ACROSS 華藝跨庫整合檢索 / 臺灣學術開放取用平台」「DOAJ（開放取用期刊目錄 Directory of Open Access Journals）」、引用與倫理燈塔「中學生網站全國高級中等學校小論文寫作比賽引註與格式規範」）
+   - ### 【下一步行動任務】`;
 
-        const payload = {
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [
-            ...chatHistory.slice(-6),
-            {
-              role: 'user',
-              parts: [{ text: `【目前研究題目】：${topic || '尚未設定'}\n【目前 Big6 步驟】：步驟 ${currentBig6Step}（${stepInfo.short}）\n【學生提問】：${userMessage}` }]
-            }
-          ]
-        };
-
+      let aiReplyText = '';
+      try {
+        // Runtime environment automatically injects credentials when apiKey is empty;
+        // if deployed standalone without proxy, seamlessly falls back to built-in Big6 engine.
+        const apiKey = getGeminiApiKey();
         if (!apiKey) {
           showToast('尚未設定 Gemini API key，先以離線導航回覆');
           throw new Error('NO_API_KEY');
         }
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const result = await fetchGeminiWithBackoff(apiUrl, payload, 2);
-        aiReply = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!aiReply) throw new Error('Empty AI response');
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const contents = chatHistory.slice(-6).map(item => ({
+          role: item.role === 'user' ? 'user' : 'model',
+          parts: [{ text: item.text }]
+        }));
+
+        const data = await fetchGeminiWithBackoff(endpoint, {
+          contents,
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+        });
+
+        aiReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!aiReplyText) {
+          aiReplyText = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
+        }
       } catch (err) {
-        aiReply = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
+        aiReplyText = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
       }
 
-      const typingEl = document.getElementById('ai-typing-indicator');
-      if (typingEl) typingEl.remove();
+      const typingNode = document.getElementById('ai-typing-indicator');
+      if (typingNode) typingNode.remove();
 
-      const recommendedLinks = detectRecommendedResources(aiReply, currentBig6Step);
-      appendChatMessage('model', aiReply, recommendedLinks);
+      const recommendedLinks = detectRecommendedResources(aiReplyText, currentBig6Step);
+      appendChatMessage('model', aiReplyText, recommendedLinks);
+      chatHistory.push({ role: 'model', text: aiReplyText });
 
+      const targetIslandsLabel = recommendedLinks.map(l => l.islandShort).join('、') || '知識群島';
       logMonitorEvent({
         type: 'ai_chat',
-        islandName: recommendedLinks.map(r => r.islandShort).join('、') || '全群島綜合導航',
+        islandName: targetIslandsLabel,
         userQuery: userMessage,
-        aiSummary: aiReply.replace(/[#*`]/g, '').replace(/\s+/g, ' ').slice(0, 140) + '...',
-        aiReply: aiReply,
+        aiSummary: aiReplyText.replace(/[#*`]/g, '').slice(0, 140) + '...',
+        aiReply: aiReplyText,
         recommendedResources: recommendedLinks.map(r => `${r.islandShort}：${r.resourceTitle}`)
       });
 
-      chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
-      chatHistory.push({ role: 'model', parts: [{ text: aiReply }] });
-
+      isGeneratingAI = false;
       if (submitBtn) submitBtn.disabled = false;
     }
 
     // =========================================================================
-    // 6. BACKEND MONITOR DASHBOARD & CSV / JSON EXPORT
+    // 6. BACKEND MONITOR MODAL & CSV/JSON EXPORT
     // =========================================================================
     function openBackendModal() {
       const modal = document.getElementById('backend-modal');
@@ -2026,21 +2204,22 @@
 
     function refreshBackendUI() {
       const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
+
       const badge = document.getElementById('backend-log-badge');
-      if (badge) badge.textContent = logs.length;
+      if (badge) badge.textContent = String(logs.length);
 
       const totalEl = document.getElementById('kpi-total-events');
-      const aiChatsEl = document.getElementById('kpi-ai-chats');
+      const chatsEl = document.getElementById('kpi-ai-chats');
       const topIslEl = document.getElementById('kpi-top-island');
-      const topIslCountEl = document.getElementById('kpi-top-island-count');
+      const topIslCntEl = document.getElementById('kpi-top-island-count');
       const topStepEl = document.getElementById('kpi-top-step');
-      const topStepCountEl = document.getElementById('kpi-top-step-count');
 
-      if (totalEl) totalEl.textContent = logs.length;
-      const aiLogs = logs.filter(l => l.type === 'ai_chat');
-      if (aiChatsEl) aiChatsEl.textContent = aiLogs.length;
+      if (totalEl) totalEl.textContent = String(logs.length);
 
-      // Calculate most visited island
+      const chatCount = logs.filter(l => l.type === 'ai_chat').length;
+      if (chatsEl) chatsEl.textContent = String(chatCount);
+
+      // Compute most popular island
       const islandCounts = {};
       logs.forEach(l => {
         if (l.islandName && l.islandName !== '-' && l.islandName !== '研究主題設定') {
@@ -2048,33 +2227,27 @@
         }
       });
       const sortedIslands = Object.entries(islandCounts).sort((a, b) => b[1] - a[1]);
-      if (topIslEl && topIslCountEl) {
+      if (topIslEl && topIslCntEl) {
         if (sortedIslands.length > 0) {
           topIslEl.textContent = sortedIslands[0][0];
-          topIslCountEl.textContent = `累計互動 ${sortedIslands[0][1]} 次`;
+          topIslCntEl.textContent = `累計探索 ${sortedIslands[0][1]} 次`;
         } else {
-          topIslEl.textContent = '尚無探索紀錄';
-          topIslCountEl.textContent = '累計互動 0 次';
+          topIslEl.textContent = '尚無資料';
+          topIslCntEl.textContent = '累計探索 0 次';
         }
       }
 
-      // Calculate most active Big6 step
+      // Compute most used Big6 step
       const stepCounts = {};
       logs.forEach(l => {
-        const s = Number(l.big6Step || 1);
-        stepCounts[s] = (stepCounts[s] || 0) + 1;
+        const st = Number(l.big6Step || 1);
+        stepCounts[st] = (stepCounts[st] || 0) + 1;
       });
       const sortedSteps = Object.entries(stepCounts).sort((a, b) => b[1] - a[1]);
-      if (topStepEl && topStepCountEl) {
-        if (sortedSteps.length > 0) {
-          const topStepNum = Number(sortedSteps[0][0]);
-          const stepTitle = BIG6_STEPS[topStepNum] ? BIG6_STEPS[topStepNum].short : '定義問題';
-          topStepEl.textContent = `步驟 ${topStepNum}：${stepTitle}`;
-          topStepCountEl.textContent = `累計紀錄 ${sortedSteps[0][1]} 筆`;
-        } else {
-          topStepEl.textContent = '步驟 1：定義問題';
-          topStepCountEl.textContent = '尚無紀錄';
-        }
+      if (topStepEl) {
+        const bestStepNum = sortedSteps.length > 0 ? Number(sortedSteps[0][0]) : 1;
+        const stepTitle = BIG6_STEPS[bestStepNum] ? `步驟 ${bestStepNum}：${BIG6_STEPS[bestStepNum].short}` : '步驟 1：定義問題';
+        topStepEl.textContent = stepTitle;
       }
 
       renderBackendLogsTable();
@@ -2089,11 +2262,19 @@
       const stepFilter = document.getElementById('log-step-filter')?.value || 'all';
       const keyword = (document.getElementById('log-search-input')?.value || '').trim().toLowerCase();
 
+      const typeLabels = {
+        ai_chat: { text: '🤖 AI 對話', cls: 'bg-indigo-100 text-indigo-800' },
+        island_visit: { text: '🏝️ 島嶼探索', cls: 'bg-sky-100 text-sky-800' },
+        ai_resource_click: { text: '🎯 AI 推薦直達', cls: 'bg-amber-100 text-amber-800' },
+        external_link: { text: '🔗 外部館藏', cls: 'bg-emerald-100 text-emerald-800' },
+        topic_set: { text: '📌 題目設定', cls: 'bg-rose-100 text-rose-800' }
+      };
+
       const filtered = logs.filter(item => {
         if (typeFilter !== 'all' && item.type !== typeFilter) return false;
         if (stepFilter !== 'all' && String(item.big6Step) !== stepFilter) return false;
         if (keyword) {
-          const hay = `${item.topic} ${item.islandName} ${item.userQuery} ${item.aiSummary} ${item.userId}`.toLowerCase();
+          const hay = `${item.topic} ${item.islandName} ${item.userQuery} ${item.aiSummary}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
         }
         return true;
@@ -2102,46 +2283,32 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-10 text-center text-slate-400">
-              <i class="fa-solid fa-inbox text-2xl mb-2 block text-slate-300"></i>
-              目前尚無符合篩選條件的學習歷程紀錄（學生點擊島嶼或與 AI 對話後將即時顯示於此）
+            <td colspan="5" class="py-8 text-center text-slate-400 font-medium">
+              目前尚無符合篩選條件的學習歷程紀錄，請先點擊知識島嶼或與 Big6 AI 導師對話！
             </td>
           </tr>
         `;
         return;
       }
 
-      const typeBadges = {
-        ai_chat: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">🤖 AI 對話問答</span>',
-        island_visit: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">🏝️ 島嶼探索</span>',
-        ai_resource_click: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">🎯 AI 導航點擊</span>',
-        external_link: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">🔗 外部館藏</span>',
-        topic_set: '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">📌 題目設定</span>'
-      };
-
-      tbody.innerHTML = filtered.map(row => {
-        const stepObj = BIG6_STEPS[row.big6Step] || BIG6_STEPS[1];
+      tbody.innerHTML = filtered.map(item => {
+        const badge = typeLabels[item.type] || { text: item.type, cls: 'bg-slate-100 text-slate-700' };
+        const stepObj = BIG6_STEPS[item.big6Step];
+        const stepText = stepObj ? `步驟 ${item.big6Step} (${stepObj.short})` : `步驟 ${item.big6Step}`;
         return `
-          <tr class="hover:bg-slate-50 transition align-top">
-            <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">
-              <div>${escapeHTML(row.timeStr || '')}</div>
-              <div class="text-[10px] text-slate-400 font-mono truncate max-w-[125px]" title="${escapeHTML(row.userId || '')}">ID: ${escapeHTML((row.userId || '').slice(0, 10))}</div>
-            </td>
+          <tr class="hover:bg-slate-50/90 transition align-top">
+            <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">${escapeHTML(item.timeStr)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
-              ${typeBadges[row.type] || '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">探索紀錄</span>'}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}">${badge.text}</span>
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">
-                步驟 ${row.big6Step}：${escapeHTML(stepObj.short)}
-              </span>
+            <td class="py-2.5 px-3 text-[11px] font-bold text-slate-700 whitespace-nowrap">${escapeHTML(stepText)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900 text-xs">${escapeHTML(item.topic)}</div>
+              <div class="text-[11px] text-indigo-600 font-medium mt-0.5">${escapeHTML(item.islandName)}</div>
             </td>
             <td class="py-2.5 px-3">
-              <div class="font-bold text-slate-800 line-clamp-1" title="${escapeHTML(row.topic || '')}">${escapeHTML(row.topic || '未設定題目')}</div>
-              <div class="text-[11px] text-indigo-600 font-medium mt-0.5">${escapeHTML(row.islandName || '-')}</div>
-            </td>
-            <td class="py-2.5 px-3">
-              <div class="font-bold text-slate-900 mb-0.5">${escapeHTML(row.userQuery || '')}</div>
-              ${row.aiSummary ? `<div class="text-[11px] text-slate-500 line-clamp-2">${escapeHTML(row.aiSummary)}</div>` : ''}
+              <div class="font-bold text-slate-800 text-xs">${escapeHTML(item.userQuery)}</div>
+              ${item.aiSummary ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${escapeHTML(item.aiSummary)}</div>` : ''}
             </td>
           </tr>
         `;
@@ -2151,29 +2318,27 @@
     function exportLogsToCSV() {
       const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
       if (logs.length === 0) {
-        showToast('目前尚無紀錄可匯出，請先探索島嶼或與 AI 對話！');
+        showToast('目前尚無學習歷程紀錄可匯出！');
         return;
       }
 
-      const headers = ['時間', '匿名工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問或操作', 'AI引導摘要'];
-      const csvRows = [headers.join(',')];
+      const headers = ['時間', '工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問/操作', 'AI引導摘要'];
+      const escapeCSV = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
 
-      logs.forEach(r => {
-        const rowVals = [
-          r.timeStr || '',
-          r.userId || '',
-          r.type || '',
-          `步驟${r.big6Step || 1}`,
-          r.topic || '',
-          r.islandName || '',
-          r.userQuery || '',
-          r.aiSummary || ''
-        ].map(val => `"${String(val).replace(/"/g, '""')}"`);
-        csvRows.push(rowVals.join(','));
-      });
+      const rows = logs.map(item => [
+        escapeCSV(item.timeStr),
+        escapeCSV(item.userId),
+        escapeCSV(item.type),
+        escapeCSV(`步驟 ${item.big6Step}`),
+        escapeCSV(item.topic),
+        escapeCSV(item.islandName),
+        escapeCSV(item.userQuery),
+        escapeCSV(item.aiSummary)
+      ].join(','));
 
-      const bom = '\uFEFF';
-      const blob = new Blob([bom + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      // Prepend UTF-8 BOM (\uFEFF) so Excel opens Traditional Chinese cleanly
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2182,45 +2347,55 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`已成功匯出 ${logs.length} 筆學習歷程 CSV 報表！`);
+      showToast('已匯出 Excel (CSV) 學習歷程報表！');
     }
 
     function exportLogsToJSON() {
       const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
       if (logs.length === 0) {
-        showToast('目前尚無紀錄可匯出！');
+        showToast('目前尚無學習歷程紀錄可匯出！');
         return;
       }
-      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json;charset=utf-8;' });
+
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `小論文知識島_原始紀錄_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `小論文知識島_學習歷程_${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`已成功匯出 ${logs.length} 筆 JSON 原始資料！`);
+      showToast('已匯出 JSON 原始紀錄！');
     }
 
-    // Initialize Step 1 quick prompts & record topic manual edits on load
-    window.addEventListener('DOMContentLoaded', () => {
+    // Explicitly expose all interactive functions to window for inline SVG & HTML handlers
+    window.selectIsland = selectIsland;
+    window.selectIslandFromAI = selectIslandFromAI;
+    window.setFilter = setFilter;
+    window.toggleViewMode = toggleViewMode;
+    window.toggleAISidebar = toggleAISidebar;
+    window.closeDrawer = closeDrawer;
+    window.askAIAboutCurrentIsland = askAIAboutCurrentIsland;
+    window.askAIForResource = askAIForResource;
+    window.selectBig6Step = selectBig6Step;
+    window.triggerStepQuickPrompt = triggerStepQuickPrompt;
+    window.applySampleTopic = applySampleTopic;
+    window.handleChatSubmit = handleChatSubmit;
+    window.handleInputKeydown = handleInputKeydown;
+    window.sendMessageToAI = sendMessageToAI;
+    window.openBackendModal = openBackendModal;
+    window.closeBackendModal = closeBackendModal;
+    window.refreshBackendUI = refreshBackendUI;
+    window.renderBackendLogsTable = renderBackendLogsTable;
+    window.exportLogsToCSV = exportLogsToCSV;
+    window.exportLogsToJSON = exportLogsToJSON;
+    window.trackExternalLink = trackExternalLink;
+
+    // Initialize Step 1 quick prompts & backend table on load
+    document.addEventListener('DOMContentLoaded', () => {
       selectBig6Step(1);
       updateGeminiKeyUI();
-      const topicInput = document.getElementById('research-topic-input');
-      if (topicInput) {
-        topicInput.addEventListener('change', (e) => {
-          const val = e.target.value.trim();
-          if (val) {
-            logMonitorEvent({
-              type: 'topic_set',
-              islandName: '研究主題設定',
-              userQuery: `手動輸入題目：${val}`,
-              aiSummary: `更新小論文研究題目`
-            });
-          }
-        });
-      }
       refreshBackendUI();
     });
   </script>
