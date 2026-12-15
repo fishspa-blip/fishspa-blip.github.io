@@ -1143,20 +1143,18 @@
     </div>
   </div>
 
-  <!-- Backend Login Gate -->
+  <!-- Backend Login Gate: teacher Google sign-in -->
   <div id="backend-login-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6">
       <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl mx-auto">
         <i class="fa-solid fa-lock"></i>
       </div>
       <h2 class="text-lg font-black text-slate-900 text-center mt-3">後台監控登入</h2>
-      <p class="text-xs text-slate-500 text-center mt-1">請輸入老師帳號與密碼</p>
-      <label class="block text-xs font-bold text-slate-600 mt-5 mb-1">帳號</label>
-      <input id="backend-login-account" type="text" autocomplete="username" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" placeholder="帳號" />
-      <label class="block text-xs font-bold text-slate-600 mt-3 mb-1">密碼</label>
-      <input id="backend-login-password" type="password" autocomplete="current-password" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" placeholder="密碼" onkeydown="if(event.key==='Enter')submitBackendLogin()" />
-      <p id="backend-login-error" class="hidden text-xs font-bold text-rose-600 mt-2">帳號或密碼不正確，請再試一次。</p>
-      <button type="button" onclick="submitBackendLogin()" class="w-full mt-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-black transition shadow-sm">登入後台</button>
+      <p class="text-xs text-slate-500 text-center mt-1 leading-relaxed">僅限老師使用。請用老師的 Google 帳號登入，<br/>登入後可查看與刪除全班學習紀錄。</p>
+      <p id="backend-login-error" class="hidden text-xs font-bold text-rose-600 mt-3 text-center"></p>
+      <button type="button" onclick="submitBackendLogin()" class="w-full mt-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-sm font-black transition shadow-sm border border-slate-300 flex items-center justify-center gap-2">
+        <i class="fa-brands fa-google text-rose-500"></i> 使用 Google 帳號登入
+      </button>
       <button type="button" onclick="closeBackendLogin()" class="w-full mt-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">取消</button>
     </div>
   </div>
@@ -1299,10 +1297,14 @@
   <!-- Firebase Cloud Sync Module (Anonymous Auth + Realtime Monitoring Logs) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot, query, where, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
     import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
+
+    // Teacher Google account UID: only this account may read/delete all logs
+    // (enforced again by Firestore security rules). Filled after first sign-in.
+    const TEACHER_UID = '';
 
     // Public reCAPTCHA Enterprise site key for App Check (domain-restricted).
     const APP_CHECK_SITE_KEY = "6LfE2EcuAAAAAGxm60kDI8WAm2M2UqXoI7U2komn";
@@ -1326,6 +1328,44 @@
       db: null,
       appId: typeof __app_id !== 'undefined' ? __app_id : 'thesis-island-default',
       isCloudConnected: false,
+      auth: null,
+      currentUser: null,
+      unsubscribeLogs: null,
+      isTeacher() {
+        return !!(this.currentUser && !this.currentUser.isAnonymous &&
+          TEACHER_UID && this.currentUser.uid === TEACHER_UID);
+      },
+      async signInTeacher() {
+        if (!this.auth) throw new Error('AUTH_NOT_READY');
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(this.auth, provider);
+        return result.user;
+      },
+      async signOutTeacher() {
+        if (!this.auth) return;
+        await signOut(this.auth);
+        await signInAnonymously(this.auth);
+      },
+      subscribeLogs() {
+        if (!this.db || !this.currentUser) return;
+        if (this.unsubscribeLogs) this.unsubscribeLogs();
+        const logsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs');
+        // Teacher sees every student's logs; students only their own.
+        const logsQuery = this.isTeacher() ? logsCol : query(logsCol, where('userId', '==', this.currentUser.uid));
+        this.unsubscribeLogs = onSnapshot(logsQuery, (snapshot) => {
+          const cloudLogs = [];
+          snapshot.forEach((docSnap) => {
+            cloudLogs.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          cloudLogs.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+          this.logs = cloudLogs;
+          this.isCloudConnected = true;
+          this.updateConnectionStatus(true, '雲端即時同步中');
+          if (typeof window.refreshBackendUI === 'function') window.refreshBackendUI();
+        }, () => {
+          this.updateConnectionStatus(false, '本機即時紀錄模式');
+        });
+      },
 
       async init() {
         const sessionDisplay = document.getElementById('current-session-id-display');
@@ -1376,38 +1416,29 @@
           };
 
           const auth = getAuth(app);
+          this.auth = auth;
           this.db = getFirestore(app);
+
+          onAuthStateChanged(auth, (user) => {
+            this.currentUser = user;
+            if (user) {
+              this.userId = user.uid;
+              if (sessionDisplay) {
+                sessionDisplay.textContent = this.isTeacher()
+                  ? `老師 ${user.email || user.uid}` : user.uid;
+              }
+              this.subscribeLogs();
+              if (typeof window.onBackendAuthChanged === 'function') window.onBackendAuthChanged();
+            }
+          });
 
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
+          } else if (!auth.currentUser) {
             await signInAnonymously(auth);
           }
-
-          if (auth.currentUser && auth.currentUser.uid) {
-            this.userId = auth.currentUser.uid;
-            if (sessionDisplay) sessionDisplay.textContent = this.userId;
-          }
-
           this.isCloudConnected = true;
           this.updateConnectionStatus(true, '雲端即時同步中');
-
-          const logsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'learning_logs');
-          // Security rules only allow reading your own logs, so query by uid.
-          const ownLogsQuery = query(logsCol, where('userId', '==', this.userId));
-          onSnapshot(ownLogsQuery, (snapshot) => {
-            const cloudLogs = [];
-            snapshot.forEach((docSnap) => {
-              cloudLogs.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            cloudLogs.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
-            this.logs = cloudLogs;
-            if (typeof window.refreshBackendUI === 'function') {
-              window.refreshBackendUI();
-            }
-          }, () => {
-            this.updateConnectionStatus(false, '本機即時紀錄模式');
-          });
         } catch (e) {
           this.updateConnectionStatus(false, '本機即時紀錄模式');
         }
@@ -2547,18 +2578,13 @@
     // =========================================================================
     // 6. BACKEND MONITOR MODAL & CSV/JSON EXPORT
     // =========================================================================
-    // Backend gate: only a SHA-256 hash of "account:password" is stored here.
-    const BACKEND_CREDENTIAL_HASH = '281f05b741053bd28781d1ab83f8de1a1ac13da2430cb5528b7c49088bb596e0';
+    // Backend gate: teacher Google sign-in (enforced by Firestore rules).
     function isBackendUnlocked() {
-      try { return sessionStorage.getItem('big6_backend_unlocked') === '1'; } catch (e) { return false; }
+      return !!(window.BackendMonitor && window.BackendMonitor.isTeacher());
     }
     function openBackendModal() {
       if (!isBackendUnlocked()) {
-        const login = document.getElementById('backend-login-modal');
-        if (login) {
-          login.classList.remove('hidden');
-          setTimeout(() => document.getElementById('backend-login-account')?.focus(), 50);
-        }
+        document.getElementById('backend-login-modal')?.classList.remove('hidden');
         return;
       }
       const modal = document.getElementById('backend-modal');
@@ -2571,27 +2597,38 @@
       document.getElementById('backend-login-modal')?.classList.add('hidden');
     }
     async function submitBackendLogin() {
-      const account = (document.getElementById('backend-login-account')?.value || '').trim();
-      const password = document.getElementById('backend-login-password')?.value || '';
-      const data = new TextEncoder().encode(`${account}:${password}`);
-      const digest = await crypto.subtle.digest('SHA-256', data);
-      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-      if (hex === BACKEND_CREDENTIAL_HASH) {
-        try { sessionStorage.setItem('big6_backend_unlocked', '1'); } catch (e) {}
-        document.getElementById('backend-login-error')?.classList.add('hidden');
-        document.getElementById('backend-login-password').value = '';
-        closeBackendLogin();
-        openBackendModal();
-        showToast('後台登入成功');
-      } else {
-        document.getElementById('backend-login-error')?.classList.remove('hidden');
+      const errEl = document.getElementById('backend-login-error');
+      try {
+        const user = await window.BackendMonitor.signInTeacher();
+        if (window.BackendMonitor.isTeacher()) {
+          errEl?.classList.add('hidden');
+          closeBackendLogin();
+          openBackendModal();
+          showToast('後台登入成功，歡迎回來！');
+        } else {
+          // Signed in but not the teacher account (or teacher UID not set yet).
+          if (errEl) {
+            errEl.textContent = `此 Google 帳號不是老師帳號，無法進入後台。（UID: ${user.uid}）`;
+            errEl.classList.remove('hidden');
+          }
+          await window.BackendMonitor.signOutTeacher();
+        }
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Google 登入未完成，請再試一次。';
+          errEl.classList.remove('hidden');
+        }
       }
     }
-    function lockBackend() {
-      try { sessionStorage.removeItem('big6_backend_unlocked'); } catch (e) {}
+    async function lockBackend() {
       closeBackendModal();
+      try { await window.BackendMonitor.signOutTeacher(); } catch (e) {}
       showToast('後台已鎖定');
     }
+    window.onBackendAuthChanged = function () {
+      const modal = document.getElementById('backend-modal');
+      if (modal && !modal.classList.contains('hidden') && isBackendUnlocked()) refreshBackendUI();
+    };
     function showConfirmDialog(message) {
       return new Promise(resolve => {
         const modal = document.getElementById('confirm-modal');
