@@ -1058,6 +1058,9 @@
           <button type="button" onclick="openStudentProfile()" id="student-profile-btn" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1" title="填寫年級班級座號姓名性別">
             <i class="fa-solid fa-id-card"></i><span id="student-profile-btn-text">學生資料</span>
           </button>
+          <button type="button" onclick="startNewTopic()" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 font-bold transition flex items-center gap-1" title="清除目前題目與對話，開始新主題">
+            <i class="fa-solid fa-rotate-left"></i>新主題
+          </button>
           <input id="research-topic-input" type="text" placeholder="輸入你的小論文題目（或點下方範例一鍵代入）..." class="flex-1 text-xs bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400 text-slate-800" />
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -1901,6 +1904,52 @@
     let currentIslandId = null;
     let currentBig6Step = 1;
     let chatHistory = [];
+
+    // Continuation: remember topic, Big6 step and chat on this device.
+    const CONTINUATION_KEY = 'big6_continuation';
+    function saveContinuation() {
+      try {
+        localStorage.setItem(CONTINUATION_KEY, JSON.stringify({
+          topic: document.getElementById('research-topic-input')?.value || '',
+          step: currentBig6Step,
+          chat: chatHistory.slice(-60).map(m => ({ role: m.role, text: String(m.text || '').slice(0, 6000) })),
+          savedAt: Date.now()
+        }));
+      } catch (e) { /* storage full/unavailable: ignore */ }
+    }
+    function restoreContinuation() {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(CONTINUATION_KEY) || 'null'); } catch (e) {}
+      if (!data) return;
+      const input = document.getElementById('research-topic-input');
+      if (input && data.topic) input.value = data.topic;
+      if (data.step && data.step >= 1 && data.step <= 6) selectBig6Step(data.step);
+      if (Array.isArray(data.chat) && data.chat.length) {
+        chatHistory = data.chat.filter(m => m && m.text);
+        const container = document.getElementById('chat-messages');
+        if (container) {
+          const divider = document.createElement('div');
+          divider.className = 'text-center text-[11px] font-bold text-slate-400 py-1';
+          divider.textContent = '— 已還原上次的對話，可以接著繼續 —';
+          container.appendChild(divider);
+        }
+        chatHistory.forEach(m => appendChatMessage(m.role, m.text));
+        showToast('已還原上次的題目與對話，接著繼續吧！');
+      }
+    }
+    function startNewTopic() {
+      showConfirmDialog('開始新主題', '將清除目前裝置上記住的題目與對話（雲端紀錄不受影響）。確定嗎？', () => {
+        chatHistory = [];
+        try { localStorage.removeItem(CONTINUATION_KEY); } catch (e) {}
+        const input = document.getElementById('research-topic-input');
+        if (input) input.value = '';
+        const container = document.getElementById('chat-messages');
+        if (container) container.innerHTML = '';
+        appendChatMessage('model', '好的，我們開始一個新主題！先輸入你的小論文題目，或點上方範例一鍵代入，我會陪你從 Big6 第一步開始。');
+        showToast('已開始新主題');
+      });
+    }
+    window.startNewTopic = startNewTopic;
     let isGeneratingAI = false;
 
     function escapeHTML(str) {
@@ -2572,6 +2621,7 @@
 
       appendChatMessage('user', userMessage);
       chatHistory.push({ role: 'user', text: userMessage });
+      saveContinuation();
 
       const container = document.getElementById('chat-messages');
       if (container) {
@@ -2633,6 +2683,7 @@
       const recommendedLinks = detectRecommendedResources(aiReplyText, currentBig6Step);
       appendChatMessage('model', aiReplyText, recommendedLinks);
       chatHistory.push({ role: 'model', text: aiReplyText });
+      saveContinuation();
 
       const targetIslandsLabel = recommendedLinks.map(l => l.islandShort).join('、') || '知識群島';
       logMonitorEvent({
@@ -3055,6 +3106,8 @@
     // Initialize Step 1 quick prompts & backend table on load
     document.addEventListener('DOMContentLoaded', () => {
       selectBig6Step(1);
+      restoreContinuation();
+      document.getElementById('research-topic-input')?.addEventListener('input', saveContinuation);
       updateGeminiKeyUI();
       refreshBackendUI();
     });
