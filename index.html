@@ -1245,7 +1245,7 @@
       </div>
 
       <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-slate-50 border-b border-slate-200">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 p-4 bg-slate-50 border-b border-slate-200">
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
           <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
             <span>總探索與互動紀錄</span>
@@ -1275,6 +1275,14 @@
 
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
           <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
+            <span>平均瀏覽時間</span>
+            <i class="fa-solid fa-clock text-amber-500"></i>
+          </div>
+          <div id="kpi-avg-browsing" class="text-2xl font-black text-amber-700 mt-1">-</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">每位學生單次瀏覽時長平均</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div class="text-xs font-bold text-slate-500 flex items-center justify-between">
             <span>最常諮詢 Big6 步驟</span>
             <i class="fa-solid fa-list-ol text-amber-500"></i>
           </div>
@@ -1293,6 +1301,8 @@
             <option value="ai_resource_click">🎯 AI 推薦資源直達</option>
             <option value="external_link">🔗 外部館藏網站前往</option>
             <option value="topic_set">📌 研究題目設定</option>
+            <option value="session_end">⏱️ 結束瀏覽</option>
+            <option value="heartbeat">⏱️ 瀏覽中紀錄</option>
           </select>
 
           <select id="log-class-filter" onchange="renderBackendLogsTable()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -1328,6 +1338,7 @@
               <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase">
                 <th class="py-2.5 px-3 w-36">時間</th>
                 <th class="py-2.5 px-3 w-36">學生（年級班級座號姓名性別）</th>
+                <th class="py-2.5 px-3 w-24">已瀏覽時間</th>
                 <th class="py-2.5 px-3 w-28">行為類型</th>
                 <th class="py-2.5 px-3 w-28">Big6 步驟</th>
                 <th class="py-2.5 px-3 w-44">研究題目 / 目標島嶼</th>
@@ -1381,6 +1392,7 @@
       auth: null,
       currentUser: null,
       unsubscribeLogs: null,
+      sessionStartMs: Date.now(),
       isTeacher() {
         return !!(this.currentUser && !this.currentUser.isAnonymous &&
           TEACHER_UID && this.currentUser.uid === TEACHER_UID);
@@ -1519,6 +1531,7 @@
           aiReply: (eventData.aiReply || '').slice(0, 10000),
           recommendedResources: Array.isArray(eventData.recommendedResources)
             ? eventData.recommendedResources.slice(0, 12) : [],
+          sessionElapsedSec: Math.round((Date.now() - this.sessionStartMs) / 1000),
           studentGrade: '', studentClass: '', studentSeat: '',
           studentName: '', studentGender: ''
         };
@@ -2685,6 +2698,22 @@
       try { await window.BackendMonitor.signOutTeacher(); } catch (e) {}
       showToast('後台已鎖定');
     }
+    // Browsing-time tracking: heartbeat every 2 minutes + session end.
+    function recordBrowsingTime(type, label) {
+      if (!window.BackendMonitor) return;
+      const sec = Math.round((Date.now() - window.BackendMonitor.sessionStartMs) / 1000);
+      window.BackendMonitor.recordEvent({
+        type, big6Step: currentBig6Step || 1,
+        topic: document.getElementById('research-topic-input')?.value.trim() || '未設定題目',
+        islandName: '瀏覽時間', userQuery: label,
+        aiSummary: `本次瀏覽已持續 ${Math.floor(sec / 60)} 分 ${sec % 60} 秒`
+      });
+    }
+    setInterval(() => recordBrowsingTime('heartbeat', '瀏覽中（定時紀錄）'), 120000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') recordBrowsingTime('session_end', '離開或切換頁面');
+    });
+    window.addEventListener('pagehide', () => recordBrowsingTime('session_end', '關閉頁面'));
     window.onBackendAuthChanged = function () {
       const modal = document.getElementById('backend-modal');
       if (modal && !modal.classList.contains('hidden') && isBackendUnlocked()) refreshBackendUI();
@@ -2824,6 +2853,20 @@
         topStepEl.textContent = stepTitle;
       }
 
+      const avgEl = document.getElementById('kpi-avg-browsing');
+      if (avgEl) {
+        const maxByUser = {};
+        logs.forEach(l => {
+          if (l.sessionElapsedSec != null) {
+            maxByUser[l.userId] = Math.max(maxByUser[l.userId] || 0, l.sessionElapsedSec);
+          }
+        });
+        const vals = Object.values(maxByUser);
+        if (vals.length) {
+          const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+          avgEl.textContent = `${Math.floor(avg / 60)} 分 ${avg % 60} 秒`;
+        } else avgEl.textContent = '-';
+      }
       renderBackendLogsTable();
     }
 
@@ -2850,7 +2893,9 @@
         island_visit: { text: '🏝️ 島嶼探索', cls: 'bg-sky-100 text-sky-800' },
         ai_resource_click: { text: '🎯 AI 推薦直達', cls: 'bg-amber-100 text-amber-800' },
         external_link: { text: '🔗 外部館藏', cls: 'bg-emerald-100 text-emerald-800' },
-        topic_set: { text: '📌 題目設定', cls: 'bg-rose-100 text-rose-800' }
+        topic_set: { text: '📌 題目設定', cls: 'bg-rose-100 text-rose-800' },
+        heartbeat: { text: '⏱️ 瀏覽中', cls: 'bg-slate-100 text-slate-700' },
+        session_end: { text: '⏱️ 結束瀏覽', cls: 'bg-amber-100 text-amber-800' }
       };
 
       const filtered = logs.filter(item => {
@@ -2867,7 +2912,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
+            <td colspan="8" class="py-8 text-center text-slate-400 font-medium">
               目前尚無符合篩選條件的學習歷程紀錄，請先點擊知識島嶼或與 Big6 AI 導師對話！
             </td>
           </tr>
@@ -2886,6 +2931,7 @@
               <div class="font-bold text-slate-900 text-xs">${escapeHTML(item.studentName || '未填資料')}</div>
               <div class="text-[11px] text-slate-500 mt-0.5">${escapeHTML([item.studentGrade, item.studentClass ? item.studentClass + '班' : '', item.studentSeat ? item.studentSeat + '號' : '', item.studentGender].filter(Boolean).join(' ') || '-')}</div>
             </td>
+            <td class="py-2.5 px-3 text-[11px] font-bold text-slate-700 whitespace-nowrap">${item.sessionElapsedSec != null ? Math.floor(item.sessionElapsedSec / 60) + ' 分 ' + (item.sessionElapsedSec % 60) + ' 秒' : '-'}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}">${badge.text}</span>
             </td>
@@ -2915,7 +2961,7 @@
         return;
       }
 
-      const headers = ['時間', '年級', '班級', '座號', '姓名', '性別', '工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問/操作', 'AI引導摘要'];
+      const headers = ['時間', '年級', '班級', '座號', '姓名', '性別', '工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問/操作', 'AI引導摘要', '已瀏覽秒數'];
       const escapeCSV = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
 
       const rows = logs.map(item => [
@@ -2931,7 +2977,8 @@
         escapeCSV(item.topic),
         escapeCSV(item.islandName),
         escapeCSV(item.userQuery),
-        escapeCSV(item.aiSummary)
+        escapeCSV(item.aiSummary),
+        escapeCSV(item.sessionElapsedSec ?? '')
       ].join(','));
 
       // Prepend UTF-8 BOM (\uFEFF) so Excel opens Traditional Chinese cleanly
