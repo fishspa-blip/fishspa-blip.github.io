@@ -1304,7 +1304,7 @@
 
     // Teacher Google account UID: only this account may read/delete all logs
     // (enforced again by Firestore security rules). Filled after first sign-in.
-    const TEACHER_UID = '';
+    const TEACHER_UID = 'HoJy4qqX7veOSz8CiDwVUzTE3G62';
 
     // Public reCAPTCHA Enterprise site key for App Check (domain-restricted).
     const APP_CHECK_SITE_KEY = "6LfE2EcuAAAAAGxm60kDI8WAm2M2UqXoI7U2komn";
@@ -2608,7 +2608,7 @@
         } else {
           // Signed in but not the teacher account (or teacher UID not set yet).
           if (errEl) {
-            errEl.textContent = `此 Google 帳號不是老師帳號，無法進入後台。（UID: ${user.uid}）`;
+            errEl.textContent = '此 Google 帳號不是老師帳號，無法進入後台。';
             errEl.classList.remove('hidden');
           }
           await window.BackendMonitor.signOutTeacher();
