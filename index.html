@@ -837,15 +837,13 @@
       <div class="px-3 py-2 bg-indigo-50/80 border-t border-indigo-100">
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-key text-indigo-500 text-xs shrink-0"></i>
-          <input id="gemini-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="貼上你的 Gemini API key 啟用 AI 問答" class="flex-1 min-w-0 text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-slate-800" onkeydown="if(event.key==='Enter'){event.preventDefault();saveGeminiApiKey();}" />
+          <input id="gemini-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="選填備援：貼上自己的 Gemini API key" class="flex-1 min-w-0 text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-slate-800" onkeydown="if(event.key==='Enter'){event.preventDefault();saveGeminiApiKey();}" />
           <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">儲存</button>
           <button type="button" id="gemini-api-key-clear-btn" onclick="clearGeminiApiKey()" class="hidden shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold transition">清除</button>
         </div>
         <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">
-          <span id="gemini-api-key-status">尚未設定 key，將以離線導航回覆。</span>
-          Key 只保存在你這台裝置的瀏覽器裡，不會上傳到本站；還沒有 key 可到
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">Google AI Studio</a>
-          免費申請。
+          <span id="gemini-api-key-status">AI 由老師的 Firebase 專案提供，不用填 key 就能直接使用。</span>
+          上方欄位是選填備援：填自己的 Gemini API key 只會存在這台裝置的瀏覽器裡。
         </p>
       </div>
 
@@ -1002,9 +1000,14 @@
 
   <!-- Firebase Cloud Sync Module (Anonymous Auth + Realtime Monitoring Logs) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
+
+    // Public reCAPTCHA Enterprise site key for App Check (domain-restricted).
+    const APP_CHECK_SITE_KEY = "6LfE2EcuAAAAAGxm60kDI8WAm2M2UqXoI7U2komn";
 
     // Firebase web config for GitHub Pages deployment.
     // Paste the firebaseConfig object from Firebase Console here to enable
@@ -1042,6 +1045,38 @@
             return;
           }
           const app = initializeApp(firebaseConfig);
+
+          // App Check protects the AI Logic quota; students need no API key.
+          try {
+            initializeAppCheck(app, {
+              provider: new ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),
+              isTokenAutoRefreshEnabled: true
+            });
+          } catch (e) { /* AI falls back to offline reply if attestation fails */ }
+
+          // Firebase AI Logic: Gemini via the teacher's Firebase project,
+          // so students can use AI without supplying their own API key.
+          window.FirebaseAI = {
+            async generate(systemInstruction, contents) {
+              const ai = getAI(app, { backend: new GoogleAIBackend() });
+              const models = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+              let lastError = null;
+              for (const modelName of models) {
+                try {
+                  const model = getGenerativeModel(ai, {
+                    model: modelName,
+                    systemInstruction,
+                    generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+                  });
+                  const result = await model.generateContent({ contents });
+                  const text = result?.response?.text?.() || '';
+                  if (text) return text;
+                } catch (e) { lastError = e; }
+              }
+              throw lastError || new Error('AI Logic empty response');
+            }
+          };
+
           const auth = getAuth(app);
           this.db = getFirestore(app);
 
@@ -2080,11 +2115,11 @@
       if (saved) {
         input.value = saved;
         clearBtn.classList.remove('hidden');
-        status.textContent = '已儲存你的 key，AI 問答可以使用了。';
+        status.textContent = '已儲存你的備援 key；平常 AI 由老師的 Firebase 專案提供。';
       } else {
         input.value = '';
         clearBtn.classList.add('hidden');
-        status.textContent = '尚未設定 key，將以離線導航回覆。';
+        status.textContent = 'AI 由老師的 Firebase 專案提供，不用填 key 就能直接使用。';
       }
     }
 
@@ -2144,27 +2179,25 @@
    - ### 【下一步行動任務】`;
 
       let aiReplyText = '';
+      const contents = chatHistory.slice(-6).map(item => ({
+        role: item.role === 'user' ? 'user' : 'model',
+        parts: [{ text: item.text }]
+      }));
       try {
-        // Runtime environment automatically injects credentials when apiKey is empty;
-        // if deployed standalone without proxy, seamlessly falls back to built-in Big6 engine.
-        const apiKey = getGeminiApiKey();
-        if (!apiKey) {
-          showToast('尚未設定 Gemini API key，先以離線導航回覆');
-          throw new Error('NO_API_KEY');
+        // Primary: Firebase AI Logic (no student API key needed).
+        if (window.FirebaseAI) {
+          aiReplyText = await window.FirebaseAI.generate(systemInstruction, contents);
         }
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const contents = chatHistory.slice(-6).map(item => ({
-          role: item.role === 'user' ? 'user' : 'model',
-          parts: [{ text: item.text }]
-        }));
-
-        const data = await fetchGeminiWithBackoff(endpoint, {
-          contents,
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
-        });
-
-        aiReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        // Backup: a visitor-supplied Gemini API key, if one was saved.
+        if (!aiReplyText && getGeminiApiKey()) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(getGeminiApiKey())}`;
+          const data = await fetchGeminiWithBackoff(endpoint, {
+            contents,
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+          });
+          aiReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
         if (!aiReplyText) {
           aiReplyText = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
         }
