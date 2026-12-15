@@ -1055,6 +1055,9 @@
       <div class="px-3 py-2 bg-amber-50/80 border-b border-amber-200/70">
         <div class="flex items-center gap-1.5 mb-1.5">
           <i class="fa-solid fa-bookmark text-amber-600 text-xs"></i>
+          <button type="button" onclick="openStudentProfile()" id="student-profile-btn" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1" title="填寫年級班級座號姓名性別">
+            <i class="fa-solid fa-id-card"></i><span id="student-profile-btn-text">學生資料</span>
+          </button>
           <input id="research-topic-input" type="text" placeholder="輸入你的小論文題目（或點下方範例一鍵代入）..." class="flex-1 text-xs bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400 text-slate-800" />
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
@@ -1128,6 +1131,49 @@
 
   <!-- Backend Monitor & Learning Analytics Modal (Teacher / Librarian View) -->
 
+
+
+  <!-- Student Profile Modal -->
+  <div id="student-profile-modal" class="hidden fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-id-card"></i>
+      </div>
+      <h2 class="text-lg font-black text-slate-900 text-center mt-3">學生基本資料</h2>
+      <p class="text-xs text-slate-500 text-center mt-1">填寫後，探索與 AI 對話紀錄會附上你的資料，方便老師分析學習歷程。</p>
+      <div class="grid grid-cols-3 gap-2 mt-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">年級</label>
+          <select id="profile-grade" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">請選擇</option><option>高一</option><option>高二</option><option>高三</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">班級</label>
+          <input id="profile-class" type="text" inputmode="numeric" placeholder="例：3" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">座號</label>
+          <input id="profile-seat" type="text" inputmode="numeric" placeholder="例：15" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">姓名</label>
+          <input id="profile-name" type="text" placeholder="你的姓名" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">性別</label>
+          <select id="profile-gender" class="w-full text-sm bg-slate-100 border border-slate-200 rounded-xl px-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">請選擇</option><option>男</option><option>女</option><option>其他</option><option>不透露</option>
+          </select>
+        </div>
+      </div>
+      <p id="profile-error" class="hidden text-xs font-bold text-rose-600 mt-2">請把年級、班級、座號、姓名、性別都填好喔。</p>
+      <button type="button" onclick="saveStudentProfile()" class="w-full mt-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black transition shadow-sm">儲存，開始探索</button>
+      <button type="button" onclick="closeStudentProfile()" class="w-full mt-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">稍後再填</button>
+    </div>
+  </div>
 
   <!-- In-page Confirm Dialog (replaces native confirm) -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1249,6 +1295,9 @@
             <option value="topic_set">📌 研究題目設定</option>
           </select>
 
+          <select id="log-class-filter" onchange="renderBackendLogsTable()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部班級</option>
+          </select>
           <select id="log-step-filter" onchange="renderBackendLogsTable()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="all">全部 Big6 步驟</option>
             <option value="1">步驟 1：定義問題</option>
@@ -1278,6 +1327,7 @@
             <thead>
               <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black text-slate-600 uppercase">
                 <th class="py-2.5 px-3 w-36">時間</th>
+                <th class="py-2.5 px-3 w-36">學生（年級班級座號姓名性別）</th>
                 <th class="py-2.5 px-3 w-28">行為類型</th>
                 <th class="py-2.5 px-3 w-28">Big6 步驟</th>
                 <th class="py-2.5 px-3 w-44">研究題目 / 目標島嶼</th>
@@ -1468,8 +1518,18 @@
           aiSummary: eventData.aiSummary || '',
           aiReply: (eventData.aiReply || '').slice(0, 10000),
           recommendedResources: Array.isArray(eventData.recommendedResources)
-            ? eventData.recommendedResources.slice(0, 12) : []
+            ? eventData.recommendedResources.slice(0, 12) : [],
+          studentGrade: '', studentClass: '', studentSeat: '',
+          studentName: '', studentGender: ''
         };
+        try {
+          const profile = JSON.parse(localStorage.getItem('big6_student_profile') || '{}');
+          entry.studentGrade = profile.grade || '';
+          entry.studentClass = profile.className || '';
+          entry.studentSeat = profile.seat || '';
+          entry.studentName = profile.name || '';
+          entry.studentGender = profile.gender || '';
+        } catch (e) {}
 
         // Optimistic local push so UI updates immediately
         this.logs.unshift(entry);
@@ -2629,6 +2689,53 @@
       const modal = document.getElementById('backend-modal');
       if (modal && !modal.classList.contains('hidden') && isBackendUnlocked()) refreshBackendUI();
     };
+    function getStudentProfile() {
+      try { return JSON.parse(localStorage.getItem('big6_student_profile') || '{}'); }
+      catch (e) { return {}; }
+    }
+    function refreshStudentProfileButton() {
+      const p = getStudentProfile();
+      const el = document.getElementById('student-profile-btn-text');
+      if (el) el.textContent = p.name ? `${p.grade || ''}${p.className ? p.className + '班' : ''} ${p.name}` : '學生資料';
+    }
+    function openStudentProfile() {
+      const p = getStudentProfile();
+      document.getElementById('profile-grade').value = p.grade || '';
+      document.getElementById('profile-class').value = p.className || '';
+      document.getElementById('profile-seat').value = p.seat || '';
+      document.getElementById('profile-name').value = p.name || '';
+      document.getElementById('profile-gender').value = p.gender || '';
+      document.getElementById('profile-error')?.classList.add('hidden');
+      document.getElementById('student-profile-modal')?.classList.remove('hidden');
+    }
+    function closeStudentProfile() {
+      document.getElementById('student-profile-modal')?.classList.add('hidden');
+      try { sessionStorage.setItem('big6_profile_skipped', '1'); } catch (e) {}
+    }
+    function saveStudentProfile() {
+      const profile = {
+        grade: document.getElementById('profile-grade').value,
+        className: document.getElementById('profile-class').value.trim(),
+        seat: document.getElementById('profile-seat').value.trim(),
+        name: document.getElementById('profile-name').value.trim(),
+        gender: document.getElementById('profile-gender').value
+      };
+      if (!profile.grade || !profile.className || !profile.seat || !profile.name || !profile.gender) {
+        document.getElementById('profile-error')?.classList.remove('hidden');
+        return;
+      }
+      try { localStorage.setItem('big6_student_profile', JSON.stringify(profile)); } catch (e) {}
+      document.getElementById('student-profile-modal')?.classList.add('hidden');
+      refreshStudentProfileButton();
+      showToast(`已儲存學生資料：${profile.grade}${profile.className}班${profile.seat}號 ${profile.name}`);
+      if (window.BackendMonitor) {
+        window.BackendMonitor.recordEvent({
+          type: 'topic_set', big6Step: currentBig6Step || 1,
+          topic: document.getElementById('research-topic-input')?.value.trim() || '未設定題目',
+          islandName: '學生資料', userQuery: '填寫學生基本資料', aiSummary: ''
+        });
+      }
+    }
     function showConfirmDialog(message) {
       return new Promise(resolve => {
         const modal = document.getElementById('confirm-modal');
@@ -2727,6 +2834,15 @@
       const logs = (window.BackendMonitor && Array.isArray(window.BackendMonitor.logs)) ? window.BackendMonitor.logs : [];
       const typeFilter = document.getElementById('log-type-filter')?.value || 'all';
       const stepFilter = document.getElementById('log-step-filter')?.value || 'all';
+      const classFilter = document.getElementById('log-class-filter')?.value || 'all';
+      const classSelect = document.getElementById('log-class-filter');
+      if (classSelect) {
+        const classes = [...new Set(logs.map(l => [l.studentGrade, l.studentClass].filter(Boolean).join('')).filter(Boolean))].sort();
+        const current = classSelect.value;
+        classSelect.innerHTML = '<option value="all">全部班級</option>' +
+          classes.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}班</option>`).join('');
+        classSelect.value = classes.includes(current) ? current : 'all';
+      }
       const keyword = (document.getElementById('log-search-input')?.value || '').trim().toLowerCase();
 
       const typeLabels = {
@@ -2740,8 +2856,9 @@
       const filtered = logs.filter(item => {
         if (typeFilter !== 'all' && item.type !== typeFilter) return false;
         if (stepFilter !== 'all' && String(item.big6Step) !== stepFilter) return false;
+        if (classFilter !== 'all' && [item.studentGrade, item.studentClass].filter(Boolean).join('') !== classFilter) return false;
         if (keyword) {
-          const hay = `${item.topic} ${item.islandName} ${item.userQuery} ${item.aiSummary}`.toLowerCase();
+          const hay = `${item.topic} ${item.islandName} ${item.userQuery} ${item.aiSummary} ${item.studentName || ''} ${item.studentGrade || ''} ${item.studentClass || ''} ${item.studentSeat || ''} ${item.studentGender || ''}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
         }
         return true;
@@ -2750,7 +2867,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
+            <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
               目前尚無符合篩選條件的學習歷程紀錄，請先點擊知識島嶼或與 Big6 AI 導師對話！
             </td>
           </tr>
@@ -2765,6 +2882,10 @@
         return `
           <tr class="hover:bg-slate-50/90 transition align-top">
             <td class="py-2.5 px-3 text-[11px] text-slate-500 whitespace-nowrap">${escapeHTML(item.timeStr)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-bold text-slate-900 text-xs">${escapeHTML(item.studentName || '未填資料')}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHTML([item.studentGrade, item.studentClass ? item.studentClass + '班' : '', item.studentSeat ? item.studentSeat + '號' : '', item.studentGender].filter(Boolean).join(' ') || '-')}</div>
+            </td>
             <td class="py-2.5 px-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}">${badge.text}</span>
             </td>
@@ -2794,11 +2915,16 @@
         return;
       }
 
-      const headers = ['時間', '工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問/操作', 'AI引導摘要'];
+      const headers = ['時間', '年級', '班級', '座號', '姓名', '性別', '工作階段ID', '行為類型', 'Big6步驟', '研究題目', '目標島嶼', '學生提問/操作', 'AI引導摘要'];
       const escapeCSV = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
 
       const rows = logs.map(item => [
         escapeCSV(item.timeStr),
+        escapeCSV(item.studentGrade),
+        escapeCSV(item.studentClass),
+        escapeCSV(item.studentSeat),
+        escapeCSV(item.studentName),
+        escapeCSV(item.studentGender),
         escapeCSV(item.userId),
         escapeCSV(item.type),
         escapeCSV(`步驟 ${item.big6Step}`),
@@ -2861,9 +2987,19 @@
     window.submitBackendLogin = submitBackendLogin;
     window.lockBackend = lockBackend;
     window.deleteBackendLog = deleteBackendLog;
+    window.openStudentProfile = openStudentProfile;
+    window.closeStudentProfile = closeStudentProfile;
+    window.saveStudentProfile = saveStudentProfile;
     window.clearAllBackendLogs = clearAllBackendLogs;
     window.closeBackendModal = closeBackendModal;
     window.refreshBackendUI = refreshBackendUI;
+    refreshStudentProfileButton();
+    setTimeout(() => {
+      const p = getStudentProfile();
+      let skipped = false;
+      try { skipped = sessionStorage.getItem('big6_profile_skipped') === '1'; } catch (e) {}
+      if (!p.name && !skipped) openStudentProfile();
+    }, 900);
     window.renderBackendLogsTable = renderBackendLogsTable;
     window.exportLogsToCSV = exportLogsToCSV;
     window.exportLogsToJSON = exportLogsToJSON;
