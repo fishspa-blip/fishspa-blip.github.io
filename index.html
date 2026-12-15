@@ -1096,19 +1096,6 @@
         </div>
       </div>
 
-      <!-- Gemini API Key Bar (visitor-supplied key, stored only in this browser) -->
-      <div class="px-3 py-2 bg-indigo-50/80 border-t border-indigo-100">
-        <div class="flex items-center gap-1.5">
-          <i class="fa-solid fa-key text-indigo-500 text-xs shrink-0"></i>
-          <input id="gemini-api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="選填備援：貼上自己的 Gemini API key" class="flex-1 min-w-0 text-xs bg-white border border-indigo-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 text-slate-800" onkeydown="if(event.key==='Enter'){event.preventDefault();saveGeminiApiKey();}" />
-          <button type="button" onclick="saveGeminiApiKey()" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition">儲存</button>
-          <button type="button" id="gemini-api-key-clear-btn" onclick="clearGeminiApiKey()" class="hidden shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold transition">清除</button>
-        </div>
-        <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">
-          <span id="gemini-api-key-status">AI 由老師的 Firebase 專案提供，不用填 key 就能直接使用。</span>
-          上方欄位是選填備援：填自己的 Gemini API key 只會存在這台裝置的瀏覽器裡。
-        </p>
-      </div>
 
       <!-- Chat Input Form -->
       <div class="p-3 bg-white border-t border-slate-200">
@@ -2568,47 +2555,6 @@
       return null;
     }
 
-    // Visitor-supplied Gemini API key: kept only in this browser's localStorage,
-    // never embedded in the page source or sent anywhere except Google's API.
-    const GEMINI_API_KEY_STORAGE = 'big6_gemini_api_key';
-
-    function getGeminiApiKey() {
-      try { return (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim(); }
-      catch (e) { return ''; }
-    }
-
-    function updateGeminiKeyUI() {
-      const input = document.getElementById('gemini-api-key-input');
-      const clearBtn = document.getElementById('gemini-api-key-clear-btn');
-      const status = document.getElementById('gemini-api-key-status');
-      if (!input || !status) return;
-      const saved = getGeminiApiKey();
-      if (saved) {
-        input.value = saved;
-        clearBtn.classList.remove('hidden');
-        status.textContent = '已儲存你的備援 key；平常 AI 由老師的 Firebase 專案提供。';
-      } else {
-        input.value = '';
-        clearBtn.classList.add('hidden');
-        status.textContent = 'AI 由老師的 Firebase 專案提供，不用填 key 就能直接使用。';
-      }
-    }
-
-    function saveGeminiApiKey() {
-      const input = document.getElementById('gemini-api-key-input');
-      const key = (input.value || '').trim();
-      if (!key) { showToast('請先貼上你的 Gemini API key'); input.focus(); return; }
-      try { localStorage.setItem(GEMINI_API_KEY_STORAGE, key); } catch (e) {}
-      updateGeminiKeyUI();
-      showToast('API key 已儲存在這台裝置的瀏覽器');
-    }
-
-    function clearGeminiApiKey() {
-      try { localStorage.removeItem(GEMINI_API_KEY_STORAGE); } catch (e) {}
-      updateGeminiKeyUI();
-      showToast('已清除這台裝置上儲存的 API key');
-    }
-
     async function sendMessageToAI(userMessage) {
       if (isGeneratingAI) return;
       isGeneratingAI = true;
@@ -2659,16 +2605,6 @@
         // Primary: Firebase AI Logic (no student API key needed).
         if (window.FirebaseAI) {
           aiReplyText = await window.FirebaseAI.generate(systemInstruction, contents);
-        }
-        // Backup: a visitor-supplied Gemini API key, if one was saved.
-        if (!aiReplyText && getGeminiApiKey()) {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(getGeminiApiKey())}`;
-          const data = await fetchGeminiWithBackoff(endpoint, {
-            contents,
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
-          });
-          aiReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         }
         if (!aiReplyText) {
           aiReplyText = generateStructuredFallbackReply(userMessage, topic, currentBig6Step);
@@ -3108,7 +3044,6 @@
       selectBig6Step(1);
       restoreContinuation();
       document.getElementById('research-topic-input')?.addEventListener('input', saveContinuation);
-      updateGeminiKeyUI();
       refreshBackendUI();
     });
   </script>
