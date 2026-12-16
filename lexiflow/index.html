@@ -543,10 +543,10 @@
       const fullPrompt = prompt + '\n\n請只回傳 JSON 物件，不要加任何其他文字，欄位：' + fields.join('、') + '。';
       const systemInstruction = "你是一位專精於學術英文與資訊科學的英翻中語言專家。請一律使用道地、流暢且精準的『繁體中文（台灣學術與專業用語）』回覆，嚴禁使用簡體中文。";
       let lastError = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 5; attempt++) {
         try {
           if (!window.FirebaseAI) {
-            await new Promise(res => setTimeout(res, 800));
+            await new Promise(res => setTimeout(res, 1500));
             if (!window.FirebaseAI) throw new Error('AI 尚未就緒');
           }
           const text = await window.FirebaseAI.generate(systemInstruction, [{ role: 'user', parts: [{ text: fullPrompt }] }]);
@@ -610,7 +610,7 @@
         addToHistory(displayData);
       } catch (error) {
         setPanelLoading(false);
-        updateFloatingPopover('翻譯連線發生錯誤，請稍後再試。', '');
+        updateFloatingPopover('翻譯連線發生錯誤，請稍後再試。', '錯誤詳情：' + (error?.message || error));
         showToast('翻譯請求失敗，請檢查網路狀態後重試');
       }
     }
@@ -668,7 +668,7 @@
         addToHistory(displayData);
       } catch (error) {
         setPanelLoading(false);
-        updateFloatingPopover('單字解析失敗，請稍後再試。', '');
+        updateFloatingPopover('單字解析失敗，請稍後再試。', '錯誤詳情：' + (error?.message || error));
         showToast('單字查詢失敗，請稍後再試');
       }
     }
@@ -1116,7 +1116,7 @@
           try {
             const model = getGenerativeModel(ai, {
               model: modelName, systemInstruction,
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1500, responseMimeType: 'application/json' }
+              generationConfig: { temperature: 0.3, maxOutputTokens: 4000, responseMimeType: 'application/json' }
             });
             const result = await model.generateContent({ contents });
             const text = result?.response?.text?.() || '';
