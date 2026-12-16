@@ -759,7 +759,7 @@ Formulation of a focus or a personal perspective of the topic is a pivotal turni
 
       document.getElementById('resultOriginalText').textContent = data.original;
       document.getElementById('resultTranslatedText').textContent = data.translation;
-      document.getElementById('resultExplanationText').textContent = data.analysis;
+      document.getElementById('resultExplanationText').textContent = (data.analysis || '').replace(/\*\*/g, '');
     }
 
     /**
