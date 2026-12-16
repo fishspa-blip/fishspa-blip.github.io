@@ -363,6 +363,22 @@
     // ==========================================
     // 2. 初始化與文章斷句引擎
     // ==========================================
+    // Autosave: article + history in this device's browser.
+    const LEXI_SAVE_KEY = 'lexiflow_autosave';
+    function saveLexiState() {
+      try {
+        localStorage.setItem(LEXI_SAVE_KEY, JSON.stringify({
+          article: document.getElementById('articleInput')?.value || '',
+          history: state.history.slice(0, 100),
+          savedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+    function loadLexiState() {
+      try { return JSON.parse(localStorage.getItem(LEXI_SAVE_KEY) || 'null'); }
+      catch (e) { return null; }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       // 檢查系統深色模式偏好
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -370,12 +386,21 @@
       }
 
       const editor = document.getElementById('articleInput');
-      editor.value = '';
+      const saved = loadLexiState();
+      editor.value = saved?.article || '';
+      if (saved?.history?.length) state.history = saved.history;
       updateEditorStats();
-      editor.addEventListener('input', updateEditorStats);
+      editor.addEventListener('input', () => { updateEditorStats(); saveLexiState(); });
+      renderHistoryList();
 
-      parseAndRenderArticle('');
-      setAppView('edit');
+      if (editor.value.trim()) {
+        parseAndRenderArticle(editor.value);
+        setAppView('read');
+        showToast('已還原上次的文章與查詢紀錄，接著讀吧');
+      } else {
+        parseAndRenderArticle('');
+        setAppView('edit');
+      }
 
       // 點擊空白處關閉浮動小卡
       document.addEventListener('click', (e) => {
@@ -794,7 +819,7 @@
       const popBody = document.getElementById('popBody');
       popBody.innerHTML = `
         <div>${mainHtml}</div>
-        ${subText ? `<p class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-normal leading-relaxed">${subText}</p>` : ''}
+        ${subText ? `<p class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 font-normal leading-relaxed">${String(subText).replace(/\*\*/g, '')}</p>` : ''}
       `;
     }
 
@@ -916,7 +941,11 @@
 
     function clearEditor() {
       document.getElementById('articleInput').value = '';
+      state.history = [];
+      try { localStorage.removeItem(LEXI_SAVE_KEY); } catch (e) {}
+      renderHistoryList();
       updateEditorStats();
+      showToast('已清空文章、查詢紀錄與自動保存');
     }
 
     function applyArticleAndRead() {
@@ -926,6 +955,7 @@
         return;
       }
       parseAndRenderArticle(text);
+      saveLexiState();
       setAppView('read');
       showToast('文章已成功分段與斷句，點擊文句即可開始翻譯');
     }
@@ -943,6 +973,7 @@
       }
       state.history.unshift(item);
       renderHistoryList();
+      saveLexiState();
     }
 
     function renderHistoryList() {
