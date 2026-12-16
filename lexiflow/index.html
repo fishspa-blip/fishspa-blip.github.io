@@ -1112,7 +1112,7 @@
       async generate(systemInstruction, contents) {
         const ai = getAI(app, { backend: new GoogleAIBackend() });
         let lastError = null;
-        for (const modelName of ['gemini-3-flash-preview', 'gemini-2.5-flash']) {
+        for (const modelName of ['gemini-3-flash-preview', 'gemini-3.5-flash-lite']) {
           try {
             const model = getGenerativeModel(ai, {
               model: modelName, systemInstruction,
