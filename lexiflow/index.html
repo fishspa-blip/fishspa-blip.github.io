@@ -181,9 +181,7 @@
             <p class="text-sm text-slate-500 dark:text-slate-400">系統會自動依據段落與標點符號進行斷句，完成後即可點擊任意句子或單字翻譯。</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="loadSampleArticle()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-              載入範例文章
-            </button>
+            
             <button onclick="clearEditor()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
               清空內容
             </button>
@@ -346,11 +344,7 @@
     // ==========================================
     // 1. 狀態與預設資料設定
     // ==========================================
-    const DEFAULT_SAMPLE_ARTICLE = `The Information Search Process (ISP) is a six-stage model of the users' holistic experience in the process of information seeking. The ISP model, based on two decades of empirical research, identifies three realms of experience: the affective (feelings), the cognitive (thoughts), and the physical (actions) common to each stage. Central to the ISP is the notion that uncertainty, both affective and cognitive, increases and decreases in the process of information seeking.
-
-In the exploration stage, inconsistent and incompatible information is encountered, and uncertainty, confusion, and doubt frequently increase as people find themselves "in the dip" of confidence. At this point, an inability to express precisely what information is needed can make communication between the user and the information system awkward.
-
-Formulation of a focus or a personal perspective of the topic is a pivotal turning point in the search process. At that point, feelings shift from uncertain to confident, thoughts change from vague to clearer, and personal interest deepens significantly.`;
+    const DEFAULT_SAMPLE_ARTICLE = '';
 
     // 應用程式全域狀態
     const state = {
@@ -376,11 +370,12 @@ Formulation of a focus or a personal perspective of the topic is a pivotal turni
       }
 
       const editor = document.getElementById('articleInput');
-      editor.value = DEFAULT_SAMPLE_ARTICLE;
+      editor.value = '';
       updateEditorStats();
       editor.addEventListener('input', updateEditorStats);
 
-      parseAndRenderArticle(DEFAULT_SAMPLE_ARTICLE);
+      parseAndRenderArticle('');
+      setAppView('edit');
 
       // 點擊空白處關閉浮動小卡
       document.addEventListener('click', (e) => {
