@@ -983,7 +983,7 @@
     <aside id="ai-sidebar" class="w-full lg:w-[640px] xl:w-[760px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col h-[760px] lg:h-[calc(100vh-61px)] shadow-xl z-20 shrink-0">
 
       <!-- AI Sidebar Header -->
-      <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between">
+      <div class="px-4 py-2 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-black shadow-sm">
             <i class="fa-solid fa-graduation-cap"></i>
@@ -995,7 +995,7 @@
                 <i class="fa-solid fa-unlock-keyhole mr-0.5"></i>免帳號・免金鑰即開即用
               </span>
             </h2>
-            <p class="text-[11px] text-slate-300">無需登入或設定金鑰，依 Big6 六步驟結合知識島嶼給予探索建議</p>
+            <p class="hidden xl:block text-[11px] text-slate-300">無需登入或設定金鑰，依 Big6 六步驟結合知識島嶼給予探索建議</p>
           </div>
         </div>
         <button onclick="toggleAISidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5">
@@ -1004,7 +1004,7 @@
       </div>
 
       <!-- Big6 6-Step Progress Stepper -->
-      <div class="bg-slate-100 px-3 py-2.5 border-b border-slate-200">
+      <div class="bg-slate-100 px-3 py-1.5 border-b border-slate-200">
         <div class="flex items-center justify-between mb-1.5 px-1">
           <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Big6 資訊素養導航進度條</span>
           <span id="big6-step-badge" class="text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">步驟 1 / 6</span>
@@ -1037,7 +1037,7 @@
         </div>
 
         <!-- Current Step Guidance Card -->
-        <div id="big6-current-guide" class="mt-2 bg-white rounded-xl p-2.5 border border-indigo-100 shadow-2xs">
+        <div id="big6-current-guide" class="mt-1.5 bg-white rounded-xl p-2 border border-indigo-100 shadow-2xs">
           <div>
             <h3 id="step-guide-title" class="text-xs font-black text-indigo-900">1. 定義問題（Task Definition）</h3>
             <p id="step-guide-desc" class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
@@ -1052,7 +1052,7 @@
       </div>
 
       <!-- Topic Context Bar & One-Click Sample Topics -->
-      <div class="px-3 py-2 bg-amber-50/80 border-b border-amber-200/70">
+      <div class="px-3 py-1.5 bg-amber-50/80 border-b border-amber-200/70">
         <div class="flex items-center gap-1.5 mb-1.5">
           <i class="fa-solid fa-bookmark text-amber-600 text-xs"></i>
           <button type="button" onclick="openStudentProfile()" id="student-profile-btn" class="shrink-0 text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition flex items-center gap-1" title="填寫年級班級座號姓名性別">
@@ -1078,7 +1078,7 @@
       </div>
 
       <!-- AI Chat Messages Container -->
-      <div id="chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 bg-slate-50">
+      <div id="chat-messages" class="flex-1 min-h-[46vh] p-4 overflow-y-auto space-y-3 bg-slate-50">
         <!-- Welcome Message -->
         <div class="flex items-start gap-2.5">
           <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
