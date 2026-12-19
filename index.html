@@ -980,7 +980,7 @@
     </main>
 
     <!-- RIGHT SIDEBAR: Big6 Information Literacy AI Navigator -->
-    <aside id="ai-sidebar" class="w-full lg:w-[560px] xl:w-[640px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col h-[620px] lg:h-[calc(100vh-61px)] shadow-xl z-20 shrink-0">
+    <aside id="ai-sidebar" class="w-full lg:w-[640px] xl:w-[760px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col h-[760px] lg:h-[calc(100vh-61px)] shadow-xl z-20 shrink-0">
 
       <!-- AI Sidebar Header -->
       <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between">
@@ -2363,7 +2363,7 @@
           <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
             <i class="fa-solid fa-robot"></i>
           </div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs text-slate-700 max-w-[92%]">
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-2xs text-sm sm:text-base leading-relaxed text-slate-700 max-w-[96%]">
             <div class="ai-markdown">${renderedMD}</div>
             ${navButtonsHTML}
           </div>
@@ -2371,7 +2371,14 @@
       }
 
       container.appendChild(wrapper);
-      container.scrollTop = container.scrollHeight;
+      if (role === 'user') {
+        container.scrollTop = container.scrollHeight;
+      } else {
+        // AI 回應從頭開始閱讀：捲到該則回應的開頭，不跳到最底
+        requestAnimationFrame(() => {
+          container.scrollTop = wrapper.offsetTop - container.offsetTop - 8;
+        });
+      }
     }
 
     function detectRecommendedResources(aiText, stepNum) {
